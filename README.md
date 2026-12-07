@@ -1,57 +1,84 @@
 # Daily Trivia
 
-A daily trivia habit app: one timed 5-question Daily Challenge from the topics you pick, practice rounds, streaks, XP and leaderboards. Android first.
+> Learn something new every day, in about two minutes.
 
-The product spec is [prd.md](prd.md). Rules for AI coding agents are in [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md) imports them for Claude Code. This repository is in **Phase 1, milestone M0 (foundations)**: the app shell, API, database and CI are set up; no game features exist yet.
+Daily Trivia is a mobile quiz app built around a daily habit. Once a day you get a **Daily Challenge**: 5 timed questions that ramp from easy to hard, drawn only from the topics you picked. Every answer comes with a short explanation, so even a wrong answer teaches you something. Streaks, XP, topic mastery, achievements and leaderboards make your progress visible.
 
-## Stack
+**Platform:** Android (Google Play) first; iOS later.
+**Status:** early development, Phase 1, milestone **M0 (foundations)**. The app shell, API, database and CI are in place; no game features exist yet. See the [roadmap](#roadmap).
 
-| Part | Tech | Folder |
+## Features (planned for the first release)
+
+- **Daily Challenge:** 5 questions a day, 20 s each. Points are weighted by difficulty, with a speed bonus.
+- **Your topics:**
+  - Pick from Science, History, Geography, Arts & Literature, Entertainment, Sports, Nature & Animals and Technology.
+  - You never get questions from topics you didn't choose.
+- **Learn as you play:** a 1–2 sentence explanation after every answer, and questions you got wrong come back later for review.
+- **Practice:** 3 untimed practice rounds a day, plus 2 more unlockable with optional rewarded ads.
+- **Progress:**
+  - streaks, with freezes and a 48-hour restore
+  - XP and levels
+  - topic mastery
+  - achievements
+- **Competition:** daily and weekly leaderboards, plus a spoiler-free result card to share.
+- **Guest first:** play immediately with no sign-up, and link a Google account later to back up your progress.
+
+The full specification is in [prd.md](prd.md).
+
+## Tech stack
+
+| Part | Technology | Folder |
 |---|---|---|
-| Mobile app | Angular 22 + Ionic 9 + Capacitor 9 (Android) | `web/projects/mobile`, `web/android` |
+| Mobile app | Angular 22, Ionic 9, Capacitor 9 (Android) | `web/projects/mobile`, `web/android` |
 | Admin app | Angular 22 | `web/projects/admin` |
-| Shared code | Generated API client (ng-openapi-gen) | `web/projects/shared` |
-| API | ASP.NET Core, .NET 10 LTS, minimal APIs, built-in OpenAPI | `api/src` |
-| Database | PostgreSQL 18 + EF Core 10 (snake_case naming) | `docker-compose.yml`, `api/src/DailyTrivia.Infrastructure` |
+| Shared code | Typed API client generated from OpenAPI (ng-openapi-gen) | `web/projects/shared` |
+| API | ASP.NET Core on .NET 10 (LTS), minimal APIs | `api/src` |
+| Database | PostgreSQL 18, EF Core 10 | `docker-compose.yml`, `api/src/DailyTrivia.Infrastructure` |
 | Tests | xUnit v3 + Testcontainers (API), Vitest (web) | `api/tests`, `*.spec.ts` |
+| CI | GitHub Actions: build and test, debug APK | `.github/workflows/ci.yml` |
 
-## Prerequisites
+## Getting started
+
+### Prerequisites
 
 | Tool | Version | Needed for |
 |---|---|---|
-| Node.js | 24.15 or newer (24 LTS) | Angular 22 and Capacitor 9 |
-| .NET SDK | 10.0.100 or newer | API |
-| Docker Desktop | current | PostgreSQL and the API integration tests |
-| Android Studio | Otter (2025.2.1) or newer, with Android SDK platform 37 | Building and running the Android app (it bundles a JDK) |
+| [Node.js](https://nodejs.org/) | 24.15 or newer | Angular and Capacitor |
+| [.NET SDK](https://dotnet.microsoft.com/download) | 10.0.100 or newer | The API |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | current | PostgreSQL and the API integration tests |
+| [Android Studio](https://developer.android.com/studio) | Otter (2025.2.1) or newer, Android SDK platform 37 | Building and running the Android app (it includes a JDK) |
 
-## Quick start
+### Run it locally
 
-1. Start PostgreSQL:
+1. **Start PostgreSQL** from the repository root:
    ```powershell
    docker compose up -d
    ```
-2. Run the API. In Development it applies migrations and seeds the 8 topics on startup:
+2. **Run the API.** In Development it applies migrations and seeds the topics on startup:
    ```powershell
    dotnet run --project api/src/DailyTrivia.Api
    ```
-   It listens on http://localhost:5080. Check http://localhost:5080/health and http://localhost:5080/api/topics; the OpenAPI document is at http://localhost:5080/openapi/v1.json.
-3. Install web dependencies (first time only):
+   Check that it works:
+   - http://localhost:5080/health
+   - http://localhost:5080/api/topics
+   - http://localhost:5080/openapi/v1.json
+3. **Install the web dependencies** (first time only):
    ```powershell
    cd web; npm install
    ```
-4. Run the mobile app in the browser at http://localhost:4200:
+4. **Run the mobile app** in the browser at http://localhost:4200:
    ```powershell
    npm run start:mobile
    ```
    The Today tab should say "Connected to http://localhost:5080: 8 topics".
-5. Run the admin app at http://localhost:4300:
+5. **Run the admin app** at http://localhost:4300:
    ```powershell
    npm run start:admin
    ```
 
-## Run on Android
+### Run on Android
 
-1. Build the web app and copy it into the Android project:
+1. From `web/`, build the app and copy it into the Android project:
    ```powershell
    npm run android:sync
    ```
@@ -62,52 +89,76 @@ The product spec is [prd.md](prd.md). Rules for AI coding agents are in [AGENTS.
 
 How the app reaches the API:
 - **Emulator:** automatically uses `http://10.0.2.2:5080`, the emulator's alias for your PC.
-- **Physical phone (USB or Wi-Fi):**
+- **Physical phone:**
   1. Set `apiUrl` in `web/projects/mobile/src/environments/environment.ts` to your PC's LAN address, e.g. `http://192.168.1.20:5080`.
   2. Add that IP to `web/android/app/src/debug/res/xml/network_security_config.xml`.
-  3. Start the API listening on all interfaces: `dotnet run --project api/src/DailyTrivia.Api --urls http://0.0.0.0:5080`, and allow it through Windows Firewall when prompted.
+  3. Start the API with `--urls http://0.0.0.0:5080`.
 
-Plain HTTP to the local API is allowed in **debug builds only**, through `android/app/src/debug`. Release builds keep Android's HTTPS-only default.
+Plain HTTP to the local API is allowed in debug builds only.
 
 ## Everyday commands
 
-| Task | Command (from the folder shown) |
-|---|---|
-| API tests | `api`: `dotnet test` (integration tests are skipped when Docker isn't running) |
-| Web tests | `web`: `npm test` |
-| Add a database migration | `api`: `dotnet ef migrations add <Name> --project src/DailyTrivia.Infrastructure --startup-project src/DailyTrivia.Api --output-dir Persistence/Migrations` |
-| Regenerate the TypeScript API client | `api`: `dotnet build`, then `web`: `npm run generate:api` |
-| pgAdmin (optional) | repo root: `docker compose --profile tools up -d`, then http://localhost:5050 |
+| Task | Folder | Command |
+|---|---|---|
+| API tests | `api/` | `dotnet test` (integration tests are skipped when Docker isn't running) |
+| Web tests | `web/` | `npm test` |
+| Add a database migration | `api/` | `dotnet ef migrations add <Name> --project src/DailyTrivia.Infrastructure --startup-project src/DailyTrivia.Api --output-dir Persistence/Migrations` |
+| Regenerate the TypeScript API client | `api/`, then `web/` | `dotnet build`, then `npm run generate:api` |
+| pgAdmin (optional) | root | `docker compose --profile tools up -d`, then http://localhost:5050 |
 
-**API contract flow:** building the API writes `api/openapi/daily-trivia-api.json`, and `npm run generate:api` turns it into the typed client in `web/projects/shared/src/lib/api`. Both are committed. CI fails if either is out of date.
+**API contract flow:**
+1. Building the API writes `api/openapi/daily-trivia-api.json`.
+2. `npm run generate:api` turns it into the typed client in `web/projects/shared/src/lib/api`.
+3. Both are committed, and CI fails if either is out of date.
 
-Call the API from Angular like this:
-```ts
-const topics = await inject(Api).invoke(getTopics); // TopicDto[]
-```
-
-## Repository layout
+## Project layout
 
 ```
-prd.md                    product requirements
+prd.md                    product requirements (source of truth)
+AGENTS.md, CLAUDE.md      rules for AI coding agents
 docs/adr/                 architecture decision records
-docker-compose.yml        PostgreSQL (+ optional pgAdmin) for local development
+docker-compose.yml        local PostgreSQL (+ optional pgAdmin)
 api/
-  src/DailyTrivia.Api              endpoints, startup (Features/<Area>/...)
+  src/DailyTrivia.Api              endpoints and startup (Features/<Area>/...)
   src/DailyTrivia.Domain           entities and domain rules
   src/DailyTrivia.Infrastructure   EF Core DbContext, configurations, migrations
-  tests/DailyTrivia.Api.Tests      unit + integration tests
-  openapi/                         generated OpenAPI document (committed)
+  tests/DailyTrivia.Api.Tests      unit and integration tests
+  openapi/                         generated OpenAPI document
 web/
-  projects/mobile         Ionic app (tabs: Today, Practice, Leaderboards, Profile)
+  projects/mobile         Ionic app (Today, Practice, Leaderboards, Profile)
   projects/admin          admin web app
-  projects/shared         generated API client and shared code (@daily-trivia/shared)
+  projects/shared         generated API client and shared code
   android/                Capacitor Android project
-  capacitor.config.ts
-.github/workflows/ci.yml  build + test API and web, assemble a debug APK
+.github/workflows/ci.yml  continuous integration
 ```
 
-## Notes
+## Roadmap
 
-- The Android `appId` (`com.dailytrivia.app`) becomes permanent once the app is published on Google Play. Confirm it together with the app name (PRD O1) before the first upload.
-- The local database credentials in `docker-compose.yml` and `appsettings.Development.json` are for local development only.
+| Milestone | Scope | Status |
+|---|---|---|
+| M0 Foundations | Repository, API skeleton, database, app shell, CI | ✅ Done |
+| M1 Playable daily | Question bank and admin, daily engine, quiz screens, guest accounts | Next |
+| M2 Habit loop | Streaks, XP, practice, onboarding, notifications, image questions | Planned |
+| M3 Progress and competition | Stats, achievements, leaderboards, sharing, Google sign-in, rewarded ads | Planned |
+| M4 Feature-complete | Polish, accessibility, testing, a 750-question content bank | Planned |
+| Phase 2 | Hosting, Play Console setup, closed testing, public launch | Later |
+
+## Contributing
+
+- Branch from `main` for each piece of work (e.g. `m1/daily-engine`) and merge back when tests pass. Don't commit directly to `main`.
+- Rules for AI coding assistants are in [AGENTS.md](AGENTS.md), and they apply to human contributors too. They cover conventions, the definition of done and git rules.
+- Record decisions that change the PRD in `docs/adr/`.
+
+## Security
+
+- **Never commit secrets.** `.gitignore` blocks common secret files: `.env`, private keys and certificates, Android keystores, `google-services.json`, service-account files and local appsettings.
+- **Local API keys:** keep them in .NET user secrets, which are stored outside the repository:
+  ```powershell
+  dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project api/src/DailyTrivia.Api
+  ```
+- **Leaked secrets:** if a secret is ever committed, **rotate it** (issue a new key or password). Deleting the file later doesn't remove it from git history.
+- **Development credentials:** the database credentials in `docker-compose.yml` and `appsettings.Development.json` work only on your machine and must never be reused in production.
+
+## License
+
+No license has been chosen yet, so all rights are reserved by default.
