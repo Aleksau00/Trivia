@@ -76,11 +76,27 @@ The full specification is in [prd.md](prd.md).
    npm run start:mobile
    ```
    On first launch the app creates a guest account, asks for your topics, then shows today's Daily Challenge.
-   The sample questions cover about one day of play per topic; the content importer comes later in M1.
-5. **Run the admin app** at http://localhost:4300:
+   The sample questions cover about one day of play per topic. Import more with the content tool (step 6).
+5. **Run the admin app** at http://localhost:4300. First, from the repository root, give the API an admin account. It is kept in user secrets, outside the repository; without one, sign-in answers "No admin account is configured".
+   ```powershell
+   dotnet user-secrets set "Admin:Email" "you@example.com" --project api/src/DailyTrivia.Api
+   ```
+   ```powershell
+   dotnet user-secrets set "Admin:Password" "<a long password>" --project api/src/DailyTrivia.Api
+   ```
+   Restart the API, then from `web/`:
    ```powershell
    npm run start:admin
    ```
+   Sign in to see the content dashboard, the question bank and the review queue. In the review queue, <kbd>A</kbd> approves, <kbd>R</kbd> rejects, <kbd>S</kbd> skips and <kbd>E</kbd> opens the editor.
+6. **Import questions from Open Trivia DB** (optional). With PostgreSQL running and the API started once (so migrations are applied), from the repository root:
+   ```powershell
+   dotnet run --project api/tools/DailyTrivia.ContentTool -- import-opentdb --dry-run
+   ```
+   Drop `--dry-run` to save. Options: `--per-category N` (default 50) and `--similarity X` (near-duplicate threshold, default 0.8).
+   - Questions arrive as **drafts without explanations**: write one in the review queue before approving.
+   - Open Trivia DB allows one request every 5 seconds, so a full import takes a few minutes.
+   - Its questions are licensed CC BY-SA 4.0; the attribution is stored with each question.
 
 ### Run on Android
 
@@ -129,6 +145,7 @@ api/
   src/DailyTrivia.Domain           entities and domain rules
   src/DailyTrivia.Infrastructure   EF Core DbContext, configurations, migrations
   tests/DailyTrivia.Api.Tests      unit and integration tests
+  tools/DailyTrivia.ContentTool    command-line content importer (Open Trivia DB)
   openapi/                         generated OpenAPI document
 web/
   projects/mobile         Ionic app (Today, Practice, Leaderboards, Profile)
@@ -158,7 +175,7 @@ web/
 ## Security
 
 - **Never commit secrets.** `.gitignore` blocks common secret files: `.env`, private keys and certificates, Android keystores, `google-services.json`, service-account files and local appsettings.
-- **Local API keys:** keep them in .NET user secrets, which are stored outside the repository:
+- **Local API keys and the admin password:** keep them in .NET user secrets, which are stored outside the repository:
   ```powershell
   dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project api/src/DailyTrivia.Api
   ```

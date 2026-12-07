@@ -152,7 +152,8 @@ public sealed class DailyComposition(AppDbContext db, TimeProvider time)
                 $"Topic {slot.TopicId} has no unseen approved {slot.Difficulty} question to use as an extra.");
     }
 
-    private static IQueryable<int> ScheduledQuestionIds(IQueryable<DailyTrio> trios) =>
+    /// <summary>Ids of the questions held by the given trios (any difficulty).</summary>
+    public static IQueryable<int> ScheduledQuestionIds(IQueryable<DailyTrio> trios) =>
         trios.Select(t => t.EasyQuestionId)
             .Concat(trios.Select(t => t.MediumQuestionId))
             .Concat(trios.Select(t => t.HardQuestionId));

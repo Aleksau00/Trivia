@@ -18,6 +18,9 @@ public sealed class AuthOptions
 
     public TimeSpan RefreshTokenLifetime { get; set; } = TimeSpan.FromDays(60);
 
+    /// <summary>Admin sessions have no refresh token; the curator signs in again after a working day.</summary>
+    public TimeSpan AdminTokenLifetime { get; set; } = TimeSpan.FromHours(8);
+
     /// <summary>
     /// How long a just-rotated refresh token is still honored. Covers a lost refresh response, which would
     /// otherwise lock a guest out of an account they have no other way to recover.

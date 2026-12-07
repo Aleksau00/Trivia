@@ -26,6 +26,7 @@ Run from the folder shown. First time: `dotnet tool restore` in `api/` and `npm 
 | Run mobile / admin in the browser | `web/` | `npm run start:mobile` (4200) / `npm run start:admin` (4300) |
 | Regenerate the TS API client | `api/`, then `web/` | `dotnet build`, then `npm run generate:api` |
 | Android: copy web build, open Studio | `web/` | `npm run android:sync`, then `npm run android:open` |
+| Import Open Trivia DB questions | root | `dotnet run --project api/tools/DailyTrivia.ContentTool -- import-opentdb --dry-run` (drop `--dry-run` to save) |
 
 ## API conventions (`api/`)
 

@@ -19,6 +19,8 @@ public sealed record AuthTokensDto(
     string RefreshToken,
     DateTimeOffset RefreshTokenExpiresAt);
 
+public sealed record AdminTokenDto(string AccessToken, DateTimeOffset ExpiresAt);
+
 public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options, TimeProvider time)
 {
     private static readonly JsonWebTokenHandler Handler = new();
@@ -76,6 +78,18 @@ public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options,
         return Tokens(stored.UserId, now, token, next);
     }
 
+    /// <summary>A short session for the single admin account (PRD §11.6); it carries the admin role and no player id.</summary>
+    public AdminTokenDto IssueAdminToken()
+    {
+        var now = time.GetUtcNow();
+        var expires = now + options.Value.AdminTokenLifetime;
+        var token = CreateJwt(
+            [new Claim(JwtRegisteredClaimNames.Sub, "admin"), new Claim(AuthPolicies.RoleClaim, AuthPolicies.AdminRole)],
+            now,
+            expires);
+        return new AdminTokenDto(token, expires);
+    }
+
     public static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
@@ -95,19 +109,23 @@ public sealed class TokenService(AppDbContext db, IOptions<AuthOptions> options,
 
     private AuthTokensDto Tokens(Guid userId, DateTimeOffset now, string refreshToken, RefreshToken entity)
     {
+        var expires = now + options.Value.AccessTokenLifetime;
+        var accessToken = CreateJwt([new Claim(JwtRegisteredClaimNames.Sub, userId.ToString())], now, expires);
+        return new AuthTokensDto(userId, accessToken, expires, refreshToken, entity.ExpiresAt);
+    }
+
+    private string CreateJwt(IEnumerable<Claim> claims, DateTimeOffset now, DateTimeOffset expires)
+    {
         var settings = options.Value;
-        var expires = now + settings.AccessTokenLifetime;
-        var accessToken = Handler.CreateToken(new SecurityTokenDescriptor
+        return Handler.CreateToken(new SecurityTokenDescriptor
         {
             Issuer = settings.Issuer,
             Audience = settings.Audience,
-            Subject = new ClaimsIdentity([new Claim(JwtRegisteredClaimNames.Sub, userId.ToString())]),
+            Subject = new ClaimsIdentity(claims),
             IssuedAt = now.UtcDateTime,
             NotBefore = now.UtcDateTime,
             Expires = expires.UtcDateTime,
             SigningCredentials = new SigningCredentials(settings.CreateSigningKey(), SecurityAlgorithms.HmacSha256),
         });
-
-        return new AuthTokensDto(userId, accessToken, expires, refreshToken, entity.ExpiresAt);
     }
 }

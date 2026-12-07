@@ -21,19 +21,17 @@ public static class ApiProblems
 
 public static class CurrentUserExtensions
 {
-    public static Guid GetUserId(this ClaimsPrincipal principal)
+    /// <summary>The player id in the token's subject, or null for a token that is not a player's (e.g. the admin's).</summary>
+    public static Guid? FindUserId(this ClaimsPrincipal principal)
     {
         ArgumentNullException.ThrowIfNull(principal);
-        var subject = principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        return Guid.TryParse(subject, out var id)
-            ? id
-            : throw new InvalidOperationException("The access token has no valid subject.");
+        return Guid.TryParse(principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value, out var id) ? id : null;
     }
 
-    /// <summary>Loads (and tracks) the signed-in player, or null when the account is gone.</summary>
+    /// <summary>Loads (and tracks) the signed-in player, or null when the account is gone or the token is not a player's.</summary>
     public static async Task<User?> FindCurrentUserAsync(this AppDbContext db, ClaimsPrincipal principal, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(db);
-        return await db.Users.FindAsync([principal.GetUserId()], ct);
+        return principal.FindUserId() is { } id ? await db.Users.FindAsync([id], ct) : null;
     }
 }

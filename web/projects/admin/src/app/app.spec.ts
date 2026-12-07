@@ -1,31 +1,48 @@
-import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { provideApiConfiguration } from '@daily-trivia/shared';
-import { App } from './app';
+import { routes } from './app.routes';
+import { AdminSession } from './core/admin-session';
 
-describe('Admin App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
+describe('Admin routes', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
       providers: [
+        provideRouter(routes),
         provideHttpClient(),
         provideHttpClientTesting(),
         provideApiConfiguration('http://api.test'),
       ],
-    }).compileComponents();
+    });
   });
 
-  it('lists the topics returned by the API', async () => {
-    const fixture = TestBed.createComponent(App);
-    TestBed.inject(HttpTestingController)
-      .expectOne('http://api.test/api/topics')
-      .flush([{ id: 1, slug: 'science', name: 'Science', accentColor: '#2F80ED' }]);
+  it('sends a signed-out admin to the sign-in page', async () => {
+    const harness = await RouterTestingHarness.create('/questions');
 
-    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/login');
+    expect(harness.routeNativeElement?.querySelector('input[type="password"]')).not.toBeNull();
+  });
 
-    const rows = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr');
-    expect(rows.length).toBe(1);
-    expect(rows[0].textContent).toContain('Science');
+  it('opens the dashboard for a signed-in admin', async () => {
+    TestBed.inject(AdminSession).start({
+      accessToken: 'token',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+
+    await RouterTestingHarness.create('/');
+
+    expect(TestBed.inject(Router).url).toBe('/dashboard');
+  });
+
+  it('treats an expired token as signed out', async () => {
+    TestBed.inject(AdminSession).start({ accessToken: 'token', expiresAt: new Date(Date.now() - 1).toISOString() });
+
+    await RouterTestingHarness.create('/review');
+
+    expect(TestBed.inject(Router).url).toBe('/login');
   });
 });

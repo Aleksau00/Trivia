@@ -62,7 +62,9 @@ public static class AuthServiceCollectionExtensions
                 };
             });
 
-        services.AddAuthorization();
+        services.AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.Admin, policy => policy.RequireClaim(AuthPolicies.RoleClaim, AuthPolicies.AdminRole));
+        services.AddOptions<AdminOptions>().Bind(configuration.GetSection(AdminOptions.SectionName));
         services.AddScoped<TokenService>();
         return services;
     }

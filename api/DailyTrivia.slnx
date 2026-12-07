@@ -4,6 +4,9 @@
     <Project Path="src/DailyTrivia.Domain/DailyTrivia.Domain.csproj" />
     <Project Path="src/DailyTrivia.Infrastructure/DailyTrivia.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/DailyTrivia.ContentTool/DailyTrivia.ContentTool.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DailyTrivia.Api.Tests/DailyTrivia.Api.Tests.csproj" />
   </Folder>
