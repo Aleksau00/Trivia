@@ -2,7 +2,7 @@
 
 A daily trivia habit app: one timed 5-question Daily Challenge from the topics you pick, practice rounds, streaks, XP and leaderboards. Android first.
 
-The product spec is [prd.md](prd.md). This repository is in **Phase 1, milestone M0 (foundations)**: the app shell, API, database and CI are set up; no game features exist yet.
+The product spec is [prd.md](prd.md). Rules for AI coding agents are in [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md) imports them for Claude Code. This repository is in **Phase 1, milestone M0 (foundations)**: the app shell, API, database and CI are set up; no game features exist yet.
 
 ## Stack
 
