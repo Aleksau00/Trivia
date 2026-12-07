@@ -7,7 +7,7 @@ export const MAX_EXPLANATION = 280;
 export const MAX_OPTION = 200;
 
 export type QuestionForm = FormGroup<{
-  topicId: FormControl<number>;
+  topicId: FormControl<number | null>;
   type: FormControl<QuestionType>;
   difficulty: FormControl<Difficulty>;
   prompt: FormControl<string>;
@@ -20,7 +20,8 @@ export type QuestionForm = FormGroup<{
 export function questionForm(question?: AdminQuestionDto): QuestionForm {
   const type = question?.type ?? 'multipleChoice';
   return new FormGroup({
-    topicId: new FormControl(question?.topicId ?? 1, { nonNullable: true }),
+    // Null means no topic yet: allowed for drafts, required for approval (ADR 0003).
+    topicId: new FormControl<number | null>(question ? question.topicId : null),
     type: new FormControl<QuestionType>(type, { nonNullable: true }),
     difficulty: new FormControl<Difficulty>(question?.difficulty ?? 'easy', { nonNullable: true }),
     prompt: new FormControl(question?.prompt ?? '', {

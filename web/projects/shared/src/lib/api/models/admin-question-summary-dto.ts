@@ -12,7 +12,7 @@ export interface AdminQuestionSummaryDto {
   origin: ContentOrigin;
   prompt: string;
   status: QuestionStatus;
-  topicId: number;
+  topicId: (number | null);
   type: QuestionType;
   updatedAt: string;
 }

@@ -56,6 +56,7 @@ public static class AdminQuestionEndpoints
     private static async Task<Ok<QuestionPageDto>> ListQuestions(
         AppDbContext db,
         int? topicId,
+        bool? unassigned,
         EnumQuery<Difficulty>? difficulty,
         [FromQuery] EnumQuery<QuestionStatus>[]? status,
         EnumQuery<ContentOrigin>? origin,
@@ -69,6 +70,12 @@ public static class AdminQuestionEndpoints
         if (topicId is not null)
         {
             query = query.Where(q => q.TopicId == topicId);
+        }
+
+        // Questions still waiting for a topic (ADR 0003).
+        if (unassigned == true)
+        {
+            query = query.Where(q => q.TopicId == null);
         }
 
         if (difficulty is { Value: var d })
@@ -259,7 +266,8 @@ public static class AdminQuestionEndpoints
             ?? AppSettingDefaults.All.Single(s => s.Key == alertKey).ValueJson;
         var alertDays = int.Parse(alertJson, NumberStyles.Integer, CultureInfo.InvariantCulture);
 
-        return TypedResults.Ok(new ContentStatsDto(stats, stats.Sum(s => s.Approved), alertDays));
+        var unassigned = counts.Where(c => c.TopicId == null && c.Status is QuestionStatus.Draft or QuestionStatus.InReview).Sum(c => c.Count);
+        return TypedResults.Ok(new ContentStatsDto(stats, stats.Sum(s => s.Approved), alertDays, unassigned));
     }
 
     private static void Apply(Question question, SaveQuestionRequest request, DateTimeOffset now)
@@ -280,7 +288,7 @@ public static class AdminQuestionEndpoints
     private static async Task<Dictionary<string, string[]>> ValidateAsync(AppDbContext db, Question question, CancellationToken ct)
     {
         var problems = QuestionRules.Validate(question, forApproval: question.Status == QuestionStatus.Approved);
-        if (!await db.Topics.AnyAsync(t => t.Id == question.TopicId, ct))
+        if (question.TopicId is not null && !await db.Topics.AnyAsync(t => t.Id == question.TopicId, ct))
         {
             problems["topicId"] = ["Unknown topic."];
         }
@@ -316,7 +324,20 @@ public static class AdminQuestionEndpoints
             scheduledFor,
             timesServed,
             question.CreatedAt,
-            question.UpdatedAt);
+            question.UpdatedAt,
+            question.AiReview is { } review
+                ? new AiReviewDto(
+                    review.Model,
+                    review.ReviewedAt,
+                    review.ExplanationDrafted,
+                    review.Verdict,
+                    review.VerdictReason,
+                    review.EstimatedDifficulty,
+                    review.SuggestedTopicId,
+                    review.TopicAssigned,
+                    review.Issues,
+                    [.. review.WeakDistractors.Select(d => new DistractorNoteDto(d.Option, d.Replacement, d.Reason))])
+                : null);
     }
 
     private static ProblemHttpResult NotFound() =>

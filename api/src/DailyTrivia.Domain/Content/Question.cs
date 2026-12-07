@@ -8,7 +8,11 @@ public sealed class Question
 
     public int Id { get; set; }
 
-    public int TopicId { get; set; }
+    /// <summary>
+    /// The topic, or null until one is assigned: Open Trivia DB's General Knowledge questions arrive without one and get it
+    /// from Claude's topic check or the curator (ADR 0003). A question needs a topic before approval.
+    /// </summary>
+    public int? TopicId { get; set; }
 
     public QuestionType Type { get; set; }
 
@@ -38,6 +42,9 @@ public sealed class Question
     public DateTimeOffset UpdatedAt { get; set; }
 
     public List<QuestionOption> Options { get; set; } = [];
+
+    /// <summary>Claude's review notes from the enrichment step, if it ran (PRD §11.4 step 2).</summary>
+    public AiReview? AiReview { get; set; }
 }
 
 public sealed class QuestionOption

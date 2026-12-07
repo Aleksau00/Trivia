@@ -28,6 +28,10 @@ const LABELS: Record<string, string> = {
   ai: 'AI',
   multipleChoice: 'Multiple choice',
   trueFalse: 'True / false',
+  ambiguous: 'Ambiguous',
+  timeSensitive: 'Time-sensitive',
+  culturallyNarrow: 'Culturally narrow',
+  unsuitableFor13Plus: 'Not for 13+',
 };
 
 export function label(value: Difficulty | QuestionStatus | ContentOrigin | QuestionType | string): string {
@@ -61,7 +65,11 @@ export class Topics {
     return this.all();
   }
 
-  name(id: number): string {
+  /** A question's topic name; null while it waits for a topic (ADR 0003). */
+  name(id: number | null): string {
+    if (id === null) {
+      return 'No topic yet';
+    }
     return this.all().find((t) => t.id === id)?.name ?? `Topic ${id}`;
   }
 }

@@ -12,19 +12,58 @@ import {
 } from '@daily-trivia/shared';
 import { label, Topics, validationMessages } from '../core/content';
 import { MAX_EXPLANATION } from '../questions/question-form';
+import { AiReviewPanel } from './ai-review';
 
 const BATCH = 50;
 
 /**
- * The review queue (PRD §11.2, §11.6): drafts and questions in review, oldest first, one at a time.
+ * Alternates topics, oldest first within each, so a review session moves every topic toward its daily easy/medium/hard
+ * set instead of draining whichever topic was imported first.
+ */
+export function byTopicInTurn<T extends { topicId: number | null }>(items: readonly T[]): T[] {
+  const groups = new Map<number | null, T[]>();
+  for (const item of items) {
+    groups.set(item.topicId, [...(groups.get(item.topicId) ?? []), item]);
+  }
+  const result: T[] = [];
+  for (let round = 0; result.length < items.length; round++) {
+    for (const group of groups.values()) {
+      if (round < group.length) {
+        result.push(group[round]);
+      }
+    }
+  }
+  return result;
+}
+
+/**
+ * The review queue (PRD §11.2, §11.6), one question at a time. By default it shows questions in review, which Claude has
+ * checked (ADR 0002), taking topics in turn; drafts can be included, after them. A topic filter narrows it.
  * Shortcuts: A approve, R reject (archive), S or → skip, E open the full editor, Ctrl+Enter approve from a text box.
  */
 @Component({
   selector: 'adm-review',
-  imports: [FormsModule],
+  imports: [FormsModule, AiReviewPanel],
   host: { '(document:keydown)': 'onKey($event)' },
   template: `
     <h1>Review queue</h1>
+
+    <form class="filters" (submit)="$event.preventDefault()">
+      <label>
+        Topic
+        <select name="topic" [ngModel]="topicFilter" (ngModelChange)="filter($event, includeDrafts)">
+          <option [ngValue]="null">All, in turn</option>
+          @for (topic of topics.all(); track topic.id) {
+            <option [ngValue]="topic.id">{{ topic.name }}</option>
+          }
+          <option ngValue="unassigned">No topic yet</option>
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="drafts" [ngModel]="includeDrafts" (ngModelChange)="filter(topicFilter, $event)" />
+        Also show drafts Claude hasn't checked
+      </label>
+    </form>
 
     @if (loadError()) {
       <p class="error" role="alert">Couldn't load the queue. Is the API running?</p>
@@ -54,6 +93,10 @@ const BATCH = 50;
           }
         </ol>
 
+        @if (q.aiReview; as review) {
+          <adm-ai-review [review]="review" [difficulty]="q.difficulty" [topicId]="q.topicId" />
+        }
+
         <label>
           Explanation (required to approve)
           <textarea name="explanation" rows="3" [(ngModel)]="explanation" (keydown)="onFieldKey($event)"></textarea>
@@ -81,7 +124,7 @@ const BATCH = 50;
       </article>
     } @else {
       <p class="card">
-        Nothing left to review.
+        Nothing left to review{{ includeDrafts ? '' : ' that Claude has checked' }}.
         @if (skipped().size > 0) {
           <button type="button" class="link" (click)="resetSkipped()">Show the {{ skipped().size }} skipped again</button>
         }
@@ -106,6 +149,11 @@ const BATCH = 50;
     .actions {
       display: flex;
       gap: 8px;
+    }
+    .check {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
     }
     kbd {
       border: 1px solid #c9ccd6;
@@ -134,6 +182,8 @@ export class ReviewPage {
 
   protected explanation = '';
   protected sourceUrl = '';
+  protected topicFilter: number | 'unassigned' | null = null;
+  protected includeDrafts = false;
 
   constructor() {
     void this.topics.load().catch(() => undefined);
@@ -239,6 +289,13 @@ export class ReviewPage {
     }
   }
 
+  protected async filter(topic: number | 'unassigned' | null, includeDrafts: boolean): Promise<void> {
+    this.topicFilter = topic;
+    this.includeDrafts = includeDrafts;
+    this.queue.set([]);
+    await this.next();
+  }
+
   protected async resetSkipped(): Promise<void> {
     this.skipped.set(new Set());
     this.queue.set([]);
@@ -276,14 +333,23 @@ export class ReviewPage {
   }
 
   private async refill(): Promise<void> {
+    const topic =
+      this.topicFilter === 'unassigned' ? { unassigned: true } : this.topicFilter === null ? {} : { topicId: this.topicFilter };
     // Skipped questions stay in their status, so fetch enough to see past them.
-    const page = await this.api.invoke(adminListQuestions, {
-      status: ['draft', 'inReview'],
-      sort: 'oldest',
-      page: 1,
-      pageSize: Math.min(100, BATCH + this.skipped().size),
-    });
-    this.queue.set(page.items.map((q) => q.id));
+    const fetch = async (status: QuestionStatus) =>
+      (
+        await this.api.invoke(adminListQuestions, {
+          ...topic,
+          status: [status],
+          sort: 'oldest',
+          page: 1,
+          pageSize: Math.min(100, BATCH + this.skipped().size),
+        })
+      ).items;
+
+    const checked = byTopicInTurn(await fetch('inReview'));
+    const drafts = this.includeDrafts ? byTopicInTurn(await fetch('draft')) : [];
+    this.queue.set([...checked, ...drafts].map((q) => q.id));
   }
 
   private show(question: AdminQuestionDto | null): void {

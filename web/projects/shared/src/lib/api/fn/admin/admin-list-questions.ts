@@ -12,6 +12,7 @@ import { QuestionPageDto } from '../../models/question-page-dto';
 
 export interface AdminListQuestions$Params {
   topicId?: number;
+  unassigned?: boolean;
   difficulty?: 'easy' | 'medium' | 'hard';
   status?: Array<EnumQueryOfQuestionStatus>;
   origin?: 'manual' | 'openTdb' | 'ai';
@@ -25,6 +26,7 @@ export function adminListQuestions(http: HttpClient, rootUrl: string, params?: A
   const rb = new RequestBuilder(rootUrl, adminListQuestions.PATH, 'get');
   if (params) {
     rb.query('topicId', params.topicId, {});
+    rb.query('unassigned', params.unassigned, {});
     rb.query('difficulty', params.difficulty, {});
     rb.query('status', params.status, {});
     rb.query('origin', params.origin, {});

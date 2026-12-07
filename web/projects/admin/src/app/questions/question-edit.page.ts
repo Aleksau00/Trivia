@@ -12,12 +12,13 @@ import {
   QuestionType,
 } from '@daily-trivia/shared';
 import { DIFFICULTIES, label, Topics, validationMessages } from '../core/content';
+import { AiReviewPanel } from '../review/ai-review';
 import { MAX_EXPLANATION, MAX_PROMPT, QuestionForm, questionForm, resetOptions, toRequest } from './question-form';
 
 /** Create or edit one question, and move it through review (PRD §11.2, §11.6). */
 @Component({
   selector: 'adm-question-edit',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AiReviewPanel],
   template: `
     <p><a routerLink="/questions">← Questions</a></p>
     <h1>{{ question() ? 'Question #' + question()!.id : 'New question' }}</h1>
@@ -34,6 +35,9 @@ import { MAX_EXPLANATION, MAX_PROMPT, QuestionForm, questionForm, resetOptions, 
         }
         · Played {{ q.timesServed }} times
       </p>
+      @if (q.aiReview; as review) {
+        <adm-ai-review class="panel" [review]="review" [difficulty]="q.difficulty" [topicId]="q.topicId" />
+      }
     }
 
     @if (loadError()) {
@@ -141,6 +145,10 @@ import { MAX_EXPLANATION, MAX_PROMPT, QuestionForm, questionForm, resetOptions, 
     }
   `,
   styles: `
+    .panel {
+      display: block;
+      margin-bottom: 16px;
+    }
     .row {
       display: flex;
       gap: 16px;

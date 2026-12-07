@@ -6,4 +6,5 @@ export interface ContentStatsDto {
   approvedTotal: number;
   bufferAlertDays: number;
   topics: Array<TopicContentStatsDto>;
+  unassigned: number;
 }

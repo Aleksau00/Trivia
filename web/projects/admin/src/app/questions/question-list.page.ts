@@ -30,6 +30,7 @@ import { DIFFICULTIES, label, ORIGINS, STATUSES, Topics } from '../core/content'
           @for (topic of topics.all(); track topic.id) {
             <option [ngValue]="topic.id">{{ topic.name }}</option>
           }
+          <option ngValue="unassigned">No topic yet</option>
         </select>
       </label>
       <label>
@@ -122,7 +123,7 @@ export class QuestionListPage {
   protected readonly origins = ORIGINS;
   protected readonly label = label;
 
-  protected topicId: number | null = null;
+  protected topicId: number | 'unassigned' | null = null;
   protected difficulty: Difficulty | null = null;
   protected status: QuestionStatus | null = null;
   protected origin: ContentOrigin | null = null;
@@ -138,7 +139,8 @@ export class QuestionListPage {
 
   protected async search(page: number): Promise<void> {
     const params: AdminListQuestions$Params = { page, pageSize: 25 };
-    if (this.topicId !== null) params.topicId = this.topicId;
+    if (this.topicId === 'unassigned') params.unassigned = true;
+    else if (this.topicId !== null) params.topicId = this.topicId;
     if (this.difficulty) params.difficulty = this.difficulty;
     if (this.status) params.status = [this.status];
     if (this.origin) params.origin = this.origin;

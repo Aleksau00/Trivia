@@ -19,6 +19,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<DailyTrio> DailyTrios => Set<DailyTrio>();
 
+    public DbSet<ContentBatch> ContentBatches => Set<ContentBatch>();
+
     public DbSet<User> Users => Set<User>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();

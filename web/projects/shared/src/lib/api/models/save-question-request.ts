@@ -10,6 +10,6 @@ export interface SaveQuestionRequest {
   options: Array<SaveOptionRequest>;
   prompt: string;
   sourceUrl: (string | null);
-  topicId: number;
+  topicId: (number | null);
   type: QuestionType;
 }

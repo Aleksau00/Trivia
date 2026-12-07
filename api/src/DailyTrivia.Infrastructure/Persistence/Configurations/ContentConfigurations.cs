@@ -25,6 +25,16 @@ internal sealed class QuestionConfiguration : IEntityTypeConfiguration<Question>
         builder.HasOne<Topic>().WithMany().HasForeignKey(q => q.TopicId).OnDelete(DeleteBehavior.Restrict);
         builder.HasMany(q => q.Options).WithOne().HasForeignKey(o => o.QuestionId).OnDelete(DeleteBehavior.Cascade);
 
+        // Claude's enrichment notes, kept as one jsonb document (PRD §11.4 step 2).
+        builder.OwnsOne(q => q.AiReview, review =>
+        {
+            review.ToJson("ai_review");
+            review.Property(r => r.Verdict).HasConversion<string>();
+            review.Property(r => r.EstimatedDifficulty).HasConversion<string>();
+            review.PrimitiveCollection(r => r.Issues).ElementType().HasConversion<string>();
+            review.OwnsMany(r => r.WeakDistractors);
+        });
+
         builder.HasIndex(q => new { q.TopicId, q.Difficulty, q.Status });
         builder.HasIndex(q => new { q.Origin, q.ExternalId }).IsUnique().HasFilter("external_id IS NOT NULL");
     }
@@ -56,5 +66,21 @@ internal sealed class DailyTrioConfiguration : IEntityTypeConfiguration<DailyTri
         builder.HasIndex(t => t.EasyQuestionId).IsUnique();
         builder.HasIndex(t => t.MediumQuestionId).IsUnique();
         builder.HasIndex(t => t.HardQuestionId).IsUnique();
+    }
+}
+
+internal sealed class ContentBatchConfiguration : IEntityTypeConfiguration<ContentBatch>
+{
+    public void Configure(EntityTypeBuilder<ContentBatch> builder)
+    {
+        builder.ToTable("content_batches");
+        builder.HasKey(b => b.Id);
+        builder.Property(b => b.Kind).HasConversion<string>().HasMaxLength(20);
+        builder.Property(b => b.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(b => b.ProviderBatchId).HasMaxLength(100);
+        builder.Property(b => b.Model).HasMaxLength(100);
+        builder.Property(b => b.Effort).HasMaxLength(20);
+        builder.HasIndex(b => b.ProviderBatchId).IsUnique();
+        builder.HasIndex(b => b.Status);
     }
 }

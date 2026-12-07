@@ -96,11 +96,36 @@ public class ContentRulesTests
     [Fact]
     public void Imports_that_break_the_rules_or_fit_no_topic_are_skipped()
     {
-        var unmapped = new OpenTdbQuestion("multiple", "easy", "General Knowledge", "Q?", "A", ["B", "C", "D"]);
+        var unmapped = new OpenTdbQuestion("multiple", "easy", "Brain Teasers", "Q?", "A", ["B", "C", "D"]);
         var allOfTheAbove = new OpenTdbQuestion("multiple", "easy", "History", "Q?", "All of the above", ["B", "C", "D"]);
 
-        Assert.Contains("General Knowledge", OpenTdbMapping.ToDraft(unmapped, Now).SkipReason);
+        Assert.Contains("Brain Teasers", OpenTdbMapping.ToDraft(unmapped, Now).SkipReason);
         Assert.Null(OpenTdbMapping.ToDraft(allOfTheAbove, Now).Question);
+    }
+
+    [Theory]
+    [InlineData("Mythology", 4)] // arts-literature
+    [InlineData("Politics", 2)] // history
+    [InlineData("General Knowledge", null)] // no topic yet (ADR 0003)
+    public void Mythology_politics_and_general_knowledge_are_imported(string category, int? topicId)
+    {
+        var source = new OpenTdbQuestion("multiple", "medium", category, "Q?", "A", ["B", "C", "D"]);
+
+        var (question, skipReason) = OpenTdbMapping.ToDraft(source, Now);
+
+        Assert.Null(skipReason);
+        Assert.Equal(topicId, question!.TopicId);
+    }
+
+    [Fact]
+    public void A_question_needs_a_topic_before_approval_but_not_as_a_draft()
+    {
+        var source = new OpenTdbQuestion("multiple", "medium", "General Knowledge", "Q?", "A", ["B", "C", "D"]);
+        var question = OpenTdbMapping.ToDraft(source, Now).Question!;
+        question.Explanation = "Because.";
+
+        Assert.Empty(QuestionRules.Validate(question, forApproval: false));
+        Assert.Equal(["topicId"], QuestionRules.Validate(question, forApproval: true).Keys);
     }
 
     [Fact]

@@ -568,6 +568,13 @@
             }
           },
           {
+            "name": "unassigned",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "difficulty",
             "in": "query",
             "schema": {
@@ -1058,7 +1065,8 @@
           "scheduledFor",
           "timesServed",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "aiReview"
         ],
         "type": "object",
         "properties": {
@@ -1067,7 +1075,10 @@
             "format": "int32"
           },
           "topicId": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "type": {
@@ -1124,6 +1135,16 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "aiReview": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AiReviewDto"
+              }
+            ]
           }
         }
       },
@@ -1146,7 +1167,10 @@
             "format": "int32"
           },
           "topicId": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "type": {
@@ -1186,6 +1210,64 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "AiReviewDto": {
+        "required": [
+          "model",
+          "reviewedAt",
+          "explanationDrafted",
+          "verdict",
+          "verdictReason",
+          "estimatedDifficulty",
+          "suggestedTopicId",
+          "topicAssigned",
+          "issues",
+          "weakDistractors"
+        ],
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "explanationDrafted": {
+            "type": "boolean"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/AnswerVerdict"
+          },
+          "verdictReason": {
+            "type": "string"
+          },
+          "estimatedDifficulty": {
+            "$ref": "#/components/schemas/Difficulty"
+          },
+          "suggestedTopicId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "topicAssigned": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualityIssue"
+            }
+          },
+          "weakDistractors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DistractorNoteDto"
+            }
           }
         }
       },
@@ -1247,6 +1329,13 @@
           }
         }
       },
+      "AnswerVerdict": {
+        "enum": [
+          "agrees",
+          "disagrees",
+          "unsure"
+        ]
+      },
       "AuthTokensDto": {
         "required": [
           "userId",
@@ -1299,7 +1388,8 @@
         "required": [
           "topics",
           "approvedTotal",
-          "bufferAlertDays"
+          "bufferAlertDays",
+          "unassigned"
         ],
         "type": "object",
         "properties": {
@@ -1314,6 +1404,10 @@
             "format": "int32"
           },
           "bufferAlertDays": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unassigned": {
             "type": "integer",
             "format": "int32"
           }
@@ -1550,6 +1644,25 @@
           "hard"
         ]
       },
+      "DistractorNoteDto": {
+        "required": [
+          "option",
+          "replacement",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "option": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
       "EnumQueryOfQuestionStatus": {
         "enum": [
           "draft",
@@ -1678,6 +1791,14 @@
           }
         }
       },
+      "QualityIssue": {
+        "enum": [
+          "ambiguous",
+          "timeSensitive",
+          "culturallyNarrow",
+          "unsuitableFor13Plus"
+        ]
+      },
       "QuestionPageDto": {
         "required": [
           "items",
@@ -1761,7 +1882,10 @@
         "type": "object",
         "properties": {
           "topicId": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           },
           "type": {

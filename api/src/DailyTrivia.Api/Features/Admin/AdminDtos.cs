@@ -14,9 +14,10 @@ public enum QuestionSort
 public sealed record AdminOptionDto(int Id, string Text, bool IsCorrect);
 
 /// <summary>A question as the admin sees it, correct answer included.</summary>
+/// <param name="TopicId">Null while the question waits for a topic (ADR 0003).</param>
 public sealed record AdminQuestionDto(
     int Id,
-    int TopicId,
+    int? TopicId,
     QuestionType Type,
     Difficulty Difficulty,
     string Prompt,
@@ -29,11 +30,30 @@ public sealed record AdminQuestionDto(
     DateOnly? ScheduledFor,
     int TimesServed,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    AiReviewDto? AiReview);
+
+/// <summary>Claude's notes from the enrichment step (PRD §11.4 step 2), shown to the reviewer.</summary>
+/// <param name="ExplanationDrafted">True when Claude wrote the explanation: check its facts before approving.</param>
+/// <param name="SuggestedTopicId">A better-fitting topic, or null when the topic fits.</param>
+/// <param name="TopicAssigned">True when the question had no topic and Claude's choice was applied: check it.</param>
+public sealed record AiReviewDto(
+    string Model,
+    DateTimeOffset ReviewedAt,
+    bool ExplanationDrafted,
+    AnswerVerdict Verdict,
+    string VerdictReason,
+    Difficulty EstimatedDifficulty,
+    int? SuggestedTopicId,
+    bool TopicAssigned,
+    IReadOnlyList<QualityIssue> Issues,
+    IReadOnlyList<DistractorNoteDto> WeakDistractors);
+
+public sealed record DistractorNoteDto(string Option, string Replacement, string Reason);
 
 public sealed record AdminQuestionSummaryDto(
     int Id,
-    int TopicId,
+    int? TopicId,
     QuestionType Type,
     Difficulty Difficulty,
     string Prompt,
@@ -48,7 +68,7 @@ public sealed record SaveOptionRequest(string Text, bool IsCorrect);
 
 /// <summary>The editable fields of a question. Origin, attribution and status are kept as they are.</summary>
 public sealed record SaveQuestionRequest(
-    int TopicId,
+    int? TopicId,
     QuestionType Type,
     Difficulty Difficulty,
     string Prompt,
@@ -69,4 +89,5 @@ public sealed record TopicContentStatsDto(
     int DaysOfDailyContent);
 
 /// <param name="BufferAlertDays">Below this many days of daily content a topic needs attention (app_config).</param>
-public sealed record ContentStatsDto(IReadOnlyList<TopicContentStatsDto> Topics, int ApprovedTotal, int BufferAlertDays);
+/// <param name="Unassigned">Drafts and questions in review that have no topic yet (ADR 0003).</param>
+public sealed record ContentStatsDto(IReadOnlyList<TopicContentStatsDto> Topics, int ApprovedTotal, int BufferAlertDays, int Unassigned);

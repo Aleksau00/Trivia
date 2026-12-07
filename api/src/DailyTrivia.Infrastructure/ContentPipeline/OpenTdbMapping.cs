@@ -12,18 +12,20 @@ public static partial class OpenTdbMapping
     public const string Attribution = "Open Trivia DB (opentdb.com), CC BY-SA 4.0";
 
     /// <summary>
-    /// Source category → topic slug. Categories that fit no topic (General Knowledge, Politics, Mythology) are left out.
-    /// Names are matched exactly as the API lists them; an unknown name is reported, not guessed.
+    /// Source category → topic slug (ADR 0003). Names are matched exactly as the API lists them; an unknown name is
+    /// reported, not guessed. General Knowledge is in <see cref="UnassignedCategories"/> instead.
     /// </summary>
     public static IReadOnlyDictionary<string, string> CategoryTopics { get; } = new Dictionary<string, string>
     {
         ["Science & Nature"] = "science",
         ["Science: Mathematics"] = "science",
         ["History"] = "history",
+        ["Politics"] = "history",
         ["Geography"] = "geography",
         ["Art"] = "arts-literature",
         ["Entertainment: Books"] = "arts-literature",
         ["Entertainment: Musicals & Theatres"] = "arts-literature",
+        ["Mythology"] = "arts-literature",
         ["Entertainment: Film"] = "entertainment",
         ["Entertainment: Music"] = "entertainment",
         ["Entertainment: Television"] = "entertainment",
@@ -40,10 +42,24 @@ public static partial class OpenTdbMapping
         ["Vehicles"] = "technology",
     };
 
-    public static int? TopicIdFor(string category) =>
-        CategoryTopics.TryGetValue(category, out var slug)
-            ? TopicCatalog.LaunchTopics.Single(t => t.Slug == slug).Id
-            : null;
+    /// <summary>
+    /// Categories whose questions span every topic. They are imported without a topic; Claude's topic check (or the
+    /// curator) assigns one before approval.
+    /// </summary>
+    public static IReadOnlySet<string> UnassignedCategories { get; } = new HashSet<string> { "General Knowledge" };
+
+    /// <summary>True when the category is imported; <paramref name="topicId"/> is null for an unassigned category.</summary>
+    public static bool TryMapCategory(string category, out int? topicId)
+    {
+        topicId = null;
+        if (CategoryTopics.TryGetValue(category, out var slug))
+        {
+            topicId = TopicCatalog.LaunchTopics.Single(t => t.Slug == slug).Id;
+            return true;
+        }
+
+        return UnassignedCategories.Contains(category);
+    }
 
     /// <summary>
     /// Maps one source question to a draft, or returns why it was skipped. Imported questions have no explanation
@@ -52,7 +68,7 @@ public static partial class OpenTdbMapping
     public static (Question? Question, string? SkipReason) ToDraft(OpenTdbQuestion source, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (TopicIdFor(source.Category) is not { } topicId)
+        if (!TryMapCategory(source.Category, out var topicId))
         {
             return (null, $"category '{source.Category}' maps to no topic");
         }

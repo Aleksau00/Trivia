@@ -8,7 +8,7 @@ public static partial class QuestionRules
     public const int MaxSourceUrlLength = 500;
 
     /// <summary>
-    /// Checks a question and returns problems keyed by field (prompt, options, explanation, sourceUrl); empty when valid.
+    /// Checks a question and returns problems keyed by field (topicId, prompt, options, explanation, sourceUrl); empty when valid.
     /// Drafts may lack an explanation; approval (<paramref name="forApproval"/>) needs everything a player will see.
     /// </summary>
     public static Dictionary<string, string[]> Validate(Question question, bool forApproval)
@@ -23,6 +23,11 @@ public static partial class QuestionRules
             }
 
             list.Add(message);
+        }
+
+        if (forApproval && question.TopicId is null)
+        {
+            Add("topicId", "Choose a topic before approving.");
         }
 
         if (string.IsNullOrWhiteSpace(question.Prompt))

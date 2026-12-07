@@ -48,6 +48,12 @@ import { Topics } from '../core/content';
           }
         </tbody>
       </table>
+      @if (s.unassigned > 0) {
+        <p class="note">
+          {{ s.unassigned }} questions have no topic yet (Open Trivia DB's General Knowledge). Claude assigns one when it
+          enriches them, or set it in the question editor.
+        </p>
+      }
       <p class="hint">
         Days of daily content: how many more days each topic can fill its shared easy, medium and hard questions from
         approved questions not used yet. Below {{ s.bufferAlertDays }} days it is marked low (PRD §11.3).

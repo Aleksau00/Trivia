@@ -182,6 +182,87 @@ namespace DailyTrivia.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("DailyTrivia.Domain.Content.ContentBatch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("CollectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("collected_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Effort")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("effort");
+
+                    b.Property<int>("Failed")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed");
+
+                    b.Property<long>("InputTokens")
+                        .HasColumnType("bigint")
+                        .HasColumnName("input_tokens");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("model");
+
+                    b.Property<long>("OutputTokens")
+                        .HasColumnType("bigint")
+                        .HasColumnName("output_tokens");
+
+                    b.Property<string>("ProviderBatchId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("provider_batch_id");
+
+                    b.PrimitiveCollection<List<int>>("QuestionIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("question_ids");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Succeeded")
+                        .HasColumnType("integer")
+                        .HasColumnName("succeeded");
+
+                    b.HasKey("Id")
+                        .HasName("pk_content_batches");
+
+                    b.HasIndex("ProviderBatchId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_content_batches_provider_batch_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_content_batches_status");
+
+                    b.ToTable("content_batches", (string)null);
+                });
+
             modelBuilder.Entity("DailyTrivia.Domain.Content.DailyTrio", b =>
                 {
                     b.Property<DateOnly>("Date")
@@ -289,7 +370,7 @@ namespace DailyTrivia.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
 
-                    b.Property<int>("TopicId")
+                    b.Property<int?>("TopicId")
                         .HasColumnType("integer")
                         .HasColumnName("topic_id");
 
@@ -724,8 +805,77 @@ namespace DailyTrivia.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("TopicId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_questions_topics_topic_id");
+
+                    b.OwnsOne("DailyTrivia.Domain.Content.AiReview", "AiReview", b1 =>
+                        {
+                            b1.Property<int>("QuestionId");
+
+                            b1.Property<string>("EstimatedDifficulty")
+                                .IsRequired();
+
+                            b1.Property<bool>("ExplanationDrafted");
+
+                            b1.PrimitiveCollection<string>("Issues")
+                                .IsRequired();
+
+                            b1.Property<string>("Model")
+                                .IsRequired();
+
+                            b1.Property<DateTimeOffset>("ReviewedAt");
+
+                            b1.Property<int?>("SuggestedTopicId");
+
+                            b1.Property<bool>("TopicAssigned");
+
+                            b1.Property<string>("Verdict")
+                                .IsRequired();
+
+                            b1.Property<string>("VerdictReason")
+                                .IsRequired();
+
+                            b1.HasKey("QuestionId");
+
+                            b1.ToTable("questions");
+
+                            b1
+                                .ToJson("ai_review")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestionId")
+                                .HasConstraintName("fk_questions_questions_id");
+
+                            b1.OwnsMany("DailyTrivia.Domain.Content.DistractorNote", "WeakDistractors", b2 =>
+                                {
+                                    b2.Property<int>("AiReviewQuestionId");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAdd();
+
+                                    b2.Property<string>("Option")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Reason")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Replacement")
+                                        .IsRequired();
+
+                                    b2.HasKey("AiReviewQuestionId", "__synthesizedOrdinal")
+                                        .HasName("pk_questions");
+
+                                    b2.ToTable("questions");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("AiReviewQuestionId")
+                                        .HasConstraintName("fk_questions_questions_ai_review_question_id");
+                                });
+
+                            b1.Navigation("WeakDistractors");
+                        });
+
+                    b.Navigation("AiReview");
                 });
 
             modelBuilder.Entity("DailyTrivia.Domain.Content.QuestionOption", b =>
