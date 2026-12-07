@@ -1,0 +1,37 @@
+.daily-card {
+  --background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
+  --color: #fff;
+
+  ion-card-title,
+  ion-card-subtitle {
+    color: #fff;
+  }
+}
+
+.status {
+  margin: 0 0 8px;
+
+  &.loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &.ok {
+    color: var(--ion-color-success);
+  }
+
+  &.error {
+    color: var(--ion-color-danger);
+  }
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.topic-chip {
+  --color: #fff;
+  font-weight: 600;
+}

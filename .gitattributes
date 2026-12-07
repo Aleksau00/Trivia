@@ -1,0 +1,14 @@
+* text=auto
+
+# Shell scripts must keep LF endings; Windows scripts keep CRLF.
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.jar binary

@@ -1,0 +1,55 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Today</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Today</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-card class="daily-card">
+    <ion-card-header>
+      <ion-card-subtitle>Daily Challenge</ion-card-subtitle>
+      <ion-card-title>Coming in milestone M1</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      Five questions a day, easy to hard, from the topics you pick.
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Developer check</ion-card-subtitle>
+      <ion-card-title>API connection</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @switch (status()) {
+        @case ('loading') {
+          <p class="status loading"><ion-spinner name="dots" /> Contacting {{ apiUrl }}…</p>
+        }
+        @case ('connected') {
+          <p class="status ok" data-testid="api-status">
+            Connected to {{ apiUrl }}: {{ topics().length }} topics
+          </p>
+          <div class="topics">
+            @for (topic of topics(); track topic.id) {
+              <ion-chip [style.--background]="topic.accentColor" class="topic-chip">
+                <ion-label>{{ topic.name }}</ion-label>
+              </ion-chip>
+            }
+          </div>
+        }
+        @case ('unreachable') {
+          <p class="status error" data-testid="api-status">
+            Can't reach the API at {{ apiUrl }}. Start it with <code>dotnet run</code> (see README).
+          </p>
+          <ion-button fill="outline" size="small" (click)="load()">Retry</ion-button>
+        }
+      }
+    </ion-card-content>
+  </ion-card>
+</ion-content>

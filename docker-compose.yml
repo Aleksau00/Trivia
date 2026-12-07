@@ -1,0 +1,36 @@
+# Local development services. Start with: docker compose up -d
+# Credentials are for local development only; they match api/src/DailyTrivia.Api/appsettings.Development.json.
+name: daily-trivia
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: daily_trivia
+      POSTGRES_USER: trivia
+      POSTGRES_PASSWORD: trivia_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/docker.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trivia -d daily_trivia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    profiles: ["tools"] # opt-in: docker compose --profile tools up -d
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+
+volumes:
+  db-data:
