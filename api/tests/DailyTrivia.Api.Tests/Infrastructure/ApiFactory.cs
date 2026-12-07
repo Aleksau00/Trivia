@@ -1,5 +1,12 @@
+using System.Net.Http.Json;
+using DailyTrivia.Api.Auth;
+using DailyTrivia.Api.Features.Admin;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Time.Testing;
 using Testcontainers.PostgreSql;
 
 namespace DailyTrivia.Api.Tests.Infrastructure;
@@ -12,7 +19,24 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private PostgreSqlContainer? _db;
 
+    public const string AdminEmail = "admin@test.local";
+
+    public const string AdminPassword = "test-admin-password";
+
+    private Task<string>? _adminToken;
+
     public string? UnavailableReason { get; private set; }
+
+    /// <summary>
+    /// An admin access token, fetched once per factory: admin sign-in is rate-limited to 5 attempts a minute.
+    /// </summary>
+    public Task<string> AdminTokenAsync() => _adminToken ??= SignInAdminAsync();
+
+    /// <summary>
+    /// The API's clock, fixed at midday UTC so no test zone (UTC−11 to UTC+14) is near midnight.
+    /// Tests move it forward to exercise timers, token expiry and cooldowns.
+    /// </summary>
+    public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 7, 12, 0, 0, TimeSpan.Zero));
 
     public async ValueTask InitializeAsync()
     {
@@ -36,6 +60,23 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         var db = _db ?? throw new InvalidOperationException("The PostgreSQL container was not started.");
         builder.UseSetting("ConnectionStrings:DailyTrivia", db.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", "true");
+        builder.UseSetting("Admin:Email", AdminEmail);
+        builder.UseSetting("Admin:Password", AdminPassword);
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
+        });
+    }
+
+    private async Task<string> SignInAdminAsync()
+    {
+        using var client = CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/api/admin/auth/login", new AdminLoginRequest(AdminEmail, AdminPassword), TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+        var token = await response.Content.ReadFromJsonAsync<AdminTokenDto>(TestContext.Current.CancellationToken);
+        return token!.AccessToken;
     }
 
     public override async ValueTask DisposeAsync()

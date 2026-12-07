@@ -14,40 +14,59 @@
   <ion-card class="daily-card">
     <ion-card-header>
       <ion-card-subtitle>Daily Challenge</ion-card-subtitle>
-      <ion-card-title>Coming in milestone M1</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      Five questions a day, easy to hard, from the topics you pick.
-    </ion-card-content>
-  </ion-card>
-
-  <ion-card>
-    <ion-card-header>
-      <ion-card-subtitle>Developer check</ion-card-subtitle>
-      <ion-card-title>API connection</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      @switch (status()) {
+      @switch (state()) {
         @case ('loading') {
-          <p class="status loading"><ion-spinner name="dots" /> Contacting {{ apiUrl }}…</p>
+          <ion-card-title>Loading…</ion-card-title>
         }
-        @case ('connected') {
-          <p class="status ok" data-testid="api-status">
-            Connected to {{ apiUrl }}: {{ topics().length }} topics
-          </p>
-          <div class="topics">
-            @for (topic of topics(); track topic.id) {
-              <ion-chip [style.--background]="topic.accentColor" class="topic-chip">
-                <ion-label>{{ topic.name }}</ion-label>
-              </ion-chip>
+        @case ('error') {
+          <ion-card-title>Not available right now</ion-card-title>
+        }
+        @case ('ready') {
+          @switch (today()!.status) {
+            @case ('notStarted') {
+              <ion-card-title>5 new questions are waiting</ion-card-title>
             }
-          </div>
+            @case ('inProgress') {
+              <ion-card-title>{{ today()!.answeredCount }} of {{ today()!.questionCount }} answered</ion-card-title>
+            }
+            @default {
+              <ion-card-title data-testid="today-score">
+                {{ today()!.score }} / {{ today()!.maxScore }} points
+              </ion-card-title>
+            }
+          }
         }
-        @case ('unreachable') {
-          <p class="status error" data-testid="api-status">
-            Can't reach the API at {{ apiUrl }}. Start it with <code>dotnet run</code> (see README).
-          </p>
-          <ion-button fill="outline" size="small" (click)="load()">Retry</ion-button>
+      }
+    </ion-card-header>
+
+    <ion-card-content>
+      @switch (state()) {
+        @case ('loading') {
+          <ion-spinner name="dots" aria-label="Loading today's challenge" />
+        }
+        @case ('error') {
+          <p role="alert">{{ message() }}</p>
+          <ion-button fill="outline" color="light" (click)="load()">Retry</ion-button>
+        }
+        @case ('ready') {
+          @switch (today()!.status) {
+            @case ('notStarted') {
+              <p>Easy to hard, from your topics. 20 seconds each, and faster right answers score more.</p>
+              <ion-button color="light" [disabled]="starting()" (click)="play()">Play today's challenge</ion-button>
+            }
+            @case ('inProgress') {
+              <p>Pick up where you left off. A question you left open has run out of time.</p>
+              <ion-button color="light" (click)="play()">Continue</ion-button>
+            }
+            @default {
+              <p>
+                {{ today()!.correctCount }} of {{ today()!.questionCount }} correct.
+                @if (today()!.status === 'incomplete') { Not finished in time. }
+                Come back tomorrow for a new challenge.
+              </p>
+              <ion-button color="light" (click)="showResults()">See results</ion-button>
+            }
+          }
         }
       }
     </ion-card-content>

@@ -1,0 +1,18 @@
+# ADR 0002: AI enrichment in M1
+
+- **Status:** accepted
+- **Date:** 2026-12-07
+
+## Context
+
+M1 needs at least 100 reviewed questions (PRD §17.2). Open Trivia DB supplies the questions but no explanations, and an explanation is required before approval (§11.1). PRD §11.4 step 2 describes AI enrichment through the Message Batches API; the rest of the pipeline (generation, the web-search provenance check, the auto-planner) belongs to epic E3. Building enrichment now raised a few questions the PRD leaves open.
+
+## Decisions
+
+1. **Enrichment ships in M1; generation and the provenance check stay in E3.** The content tool's `enrich` command submits a batch and `collect` applies it. Claude Opus 5.5 with adaptive thinking, effort `medium` by default (`--effort` overrides it), structured outputs with a closed JSON schema, and the answer is validated again on import.
+2. **An AI-drafted explanation does not make a question "AI-modified".** The source-URL rule in §11.1 applies to AI-generated questions and to questions whose prompt or options AI changed. Claude only drafts the explanation here, and the curator checks it in the review queue, where a note says it was drafted by Claude. The provenance check in E3 can add sources to these questions later.
+3. **Claude's notes are advice, stored apart from the question.** The answer check, difficulty estimate, topic suggestion, quality issues and distractor replacements go in `questions.ai_review` (jsonb) and are shown to the reviewer. Nothing is changed automatically except filling an empty explanation and moving the question from draft to "in review". A disagreement is surfaced, not acted on.
+4. **Batches are tracked in `content_batches`** (the provider's batch id, the question ids, token totals), so `collect` can be run any time and failed items return to the pool for the next `enrich`.
+5. **Cost safeguards.** Batch size defaults to 50 (the PRD's pilot for measuring cost per approved question) and is capped at 200 per run. Each question may use at most 4,000 output tokens, thinking included (`--max-tokens`, 1,000-16,000); a normal answer uses 500-1,500, and one that hits the cap is retried in a later batch. Before sending, `enrich` shows the estimated and maximum cost, using batch prices from the tool's `appsettings.json`, and asks for confirmation (`--yes` skips it; without a console it refuses). The curator also keeps Console auto-reload off, so prepaid credits are the hard ceiling. The model id and effort are tool options, not `app_config` tunables, because they don't affect gameplay.
+6. **Instant mode (`enrich --now`).** A batch can sit in the queue for an hour or more, which makes a small pilot or a review session slow. With `--now`, the tool sends the questions as ordinary Messages API requests, four at a time, and saves each answer as it arrives, with no `collect` step. That pays the standard price, so instant mode uses Claude Sonnet 5.5 ($2 / $10 per million tokens), whose standard price equals Claude Opus 5.5's batch price: about the same cost per question, a little less careful on the answer check. The safeguards in item 5 apply unchanged; the estimate uses the `InstantPrices` in `appsettings.json`. The run is recorded in `content_batches` (id `now-…`, already collected) for its token totals. If the first three requests fail and none succeeds (no credit, a bad key), it stops instead of sending the rest. Batches with Opus remain the default for large unattended runs.
+7. **Credentials** come from `ant auth login`, `ANTHROPIC_API_KEY`, or the content tool's user secret `Anthropic:ApiKey`, in that order of preference. Nothing is committed.

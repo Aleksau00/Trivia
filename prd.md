@@ -387,7 +387,7 @@ E  E  M  M  H
 | Prompt | ≤ 140 characters recommended |
 | Options and correct answer | The correct answer is stored and evaluated server-side only |
 | Explanation | Required, ≤ 280 characters |
-| Source URL | Required for AI-generated or AI-modified questions (fact-check provenance) |
+| Source URL | Required for AI-generated or AI-modified questions (fact-check provenance). An explanation drafted by AI alone doesn't count as AI-modified; the reviewer checks it (ADR 0002) |
 | Origin and license | `opentdb` (CC BY-SA 4.0), `ai` or `manual`, plus attribution text |
 | Image | URL, alt text (required, must not give away the answer), license, author, source |
 | Language | `en` (the field exists for future languages) |
@@ -423,7 +423,7 @@ The pipeline is a .NET console tool. It is not part of the mobile app or the API
 
 1. **Import** open datasets, with Open Trivia DB as the seed:
    - decode and normalize the text
-   - map source categories to the 8 topics
+   - map source categories to the 8 topics (Mythology → Arts & Literature, Politics → History); General Knowledge arrives without a topic and gets one from Claude's topic check or the curator before approval (ADR 0003)
    - remove duplicates with PostgreSQL `pg_trgm` similarity
    - keep license and attribution
 2. **AI enrichment (batched):** for each imported question, Claude returns strict JSON with:
@@ -432,6 +432,8 @@ The pipeline is a .NET console tool. It is not part of the mobile app or the API
    - a difficulty estimate and a topic check
    - quality flags: ambiguous, time-sensitive, culturally narrow, unsuitable for 13+
    - replacements for weak distractors
+
+   The notes are stored with the question as advice for the reviewer (`ai_review`); only an empty explanation is filled in automatically. Batches are tracked in `content_batches`. Implemented in M1 as the content tool's `enrich` and `collect` commands (ADR 0002).
 3. **AI generation (batched):** new questions per topic × difficulty × format, in themed batches (e.g. "Geography · rivers · hard · 10 multiple choice"). Each comes with an explanation and a suggested source, and is checked for duplicates against the bank.
 4. **Provenance check:** a separate step uses Claude's web search tool to find a reputable source URL and a supporting snippet for every AI-generated or AI-modified question. If no source is found, the question is flagged for manual research or rejected.
 5. **Human review** in the admin app: approve, edit or reject each question, with its flags, explanation and source in view. **Nothing reaches players unreviewed.**
@@ -441,7 +443,7 @@ The pipeline is a .NET console tool. It is not part of the mobile app or the API
 
 **Claude API usage** (per the Claude API reference, December 2026)
 - **Model:** Claude Opus 5.5 (`claude-opus-5-5`) with adaptive thinking. Set `output_config.effort` explicitly for each step, since the model's default is `medium`.
-- **Bulk steps** go through the **Message Batches API**, which is asynchronous and costs 50% of the standard price. Results come back in any order, keyed by `custom_id`.
+- **Bulk steps** go through the **Message Batches API**, which is asynchronous and costs 50% of the standard price. Results come back in any order, keyed by `custom_id`. Enrichment also has an instant mode for small runs: ordinary requests with Claude Sonnet 5.5 at about the same cost per question (ADR 0002).
 - **JSON output** uses structured outputs (`output_config.format` with a JSON schema), and the result is validated again on import.
 - **Refusals and errors:** check `stop_reason` (including `refusal`) before parsing. Failed items are retried or routed to manual review.
 - **Price reference:** $4 per million input tokens and $20 per million output tokens, halved for batches (check current pricing). Measure the cost per *approved* question on a 50-question pilot, then set a monthly budget cap.

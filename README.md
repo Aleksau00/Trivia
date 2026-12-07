@@ -54,9 +54,14 @@ The full specification is in [prd.md](prd.md).
    ```powershell
    docker compose up -d
    ```
-2. **Run the API.** In Development it applies migrations and seeds the topics on startup:
+2. **Run the API.** In Development it applies migrations and seeds the topics plus 48 sample questions on startup:
    ```powershell
    dotnet run --project api/src/DailyTrivia.Api
+   ```
+   Optional: give the API a fixed token-signing key, so sign-ins survive API restarts. Without one, Development uses a temporary key and the app quietly refreshes its tokens.
+   ```powershell
+   $key = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($key)
+   dotnet user-secrets set "Auth:SigningKey" ([Convert]::ToBase64String($key)) --project api/src/DailyTrivia.Api
    ```
    Check that it works:
    - http://localhost:5080/health
@@ -70,11 +75,58 @@ The full specification is in [prd.md](prd.md).
    ```powershell
    npm run start:mobile
    ```
-   The Today tab should say "Connected to http://localhost:5080: 8 topics".
-5. **Run the admin app** at http://localhost:4300:
+   On first launch the app creates a guest account, asks for your topics, then shows today's Daily Challenge.
+   The sample questions cover about one day of play per topic. Import more with the content tool (step 6).
+5. **Run the admin app** at http://localhost:4300. First, from the repository root, give the API an admin account. It is kept in user secrets, outside the repository; without one, sign-in answers "No admin account is configured".
+   ```powershell
+   dotnet user-secrets set "Admin:Email" "you@example.com" --project api/src/DailyTrivia.Api
+   ```
+   ```powershell
+   dotnet user-secrets set "Admin:Password" "<a long password>" --project api/src/DailyTrivia.Api
+   ```
+   Restart the API, then from `web/`:
    ```powershell
    npm run start:admin
    ```
+   Sign in to see the content dashboard, the question bank and the review queue. In the review queue, <kbd>A</kbd> approves, <kbd>R</kbd> rejects, <kbd>S</kbd> skips and <kbd>E</kbd> opens the editor.
+6. **Import questions from Open Trivia DB** (optional). With PostgreSQL running and the API started once (so migrations are applied), from the repository root:
+   ```powershell
+   dotnet run --project api/tools/DailyTrivia.ContentTool -- import-opentdb --dry-run
+   ```
+   Drop `--dry-run` to save. Options: `--per-category N` (default 50), `--similarity X` (near-duplicate threshold, default 0.8) and `--category "Mythology,Politics"` (only those categories).
+   - Mythology goes to Arts & Literature and Politics to History. General Knowledge questions arrive with **no topic yet**: Claude picks one when it enriches them (step 7), or set it in the editor. A question can't be approved without a topic.
+   - Questions arrive as **drafts without explanations**. Step 7 drafts them with Claude, or write them in the review queue.
+   - Open Trivia DB allows one request every 5 seconds, so a full import takes a few minutes.
+   - Its questions are licensed CC BY-SA 4.0; the attribution is stored with each question.
+7. **Draft explanations with Claude** (optional, uses the Claude API and costs money). Sign in once with a Claude Console account (separate from claude.ai), or set `ANTHROPIC_API_KEY`:
+   ```powershell
+   ant auth login
+   ```
+   If Claude Code ever warns that its own `/login` is expiring or has ended, run `/login` in Claude Code first. Otherwise Claude Code can switch to this sign-in without asking, which bills the conversation to the Console organization.
+
+   `ant` has no Windows installer. On Windows, create a key at [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys) instead and store it as a user secret (the first quoted value stays exactly `Anthropic:ApiKey`; the key goes in the second):
+   ```powershell
+   dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project api/tools/DailyTrivia.ContentTool
+   ```
+
+   Then send a batch of questions. A batch is spread evenly over topics and difficulties; `--topic history,sports` (or `--topic unassigned`) narrows it. Start with a pilot of 10 to see the real cost per question:
+   ```powershell
+   dotnet run --project api/tools/DailyTrivia.ContentTool -- enrich --limit 10
+   ```
+   Safeguards against surprise costs:
+   - Before sending, it shows the estimated and the **maximum** cost and asks `Send them? [y/N]`. `--dry-run` shows the same and calls nothing.
+   - A batch takes 50 questions by default and at most 200. Each question may use at most 4,000 output tokens (`--max-tokens`), which caps the maximum cost.
+   - The prices it assumes are in `api/tools/DailyTrivia.ContentTool/appsettings.json`; update them if Anthropic's pricing changes.
+   - In the [Claude Console](https://platform.claude.com), keep **auto-reload off** under Billing: then you can never spend more than the credits you added.
+   Batches run at half price and usually finish within an hour, sometimes longer. Apply the results with:
+   ```powershell
+   dotnet run --project api/tools/DailyTrivia.ContentTool -- collect --wait
+   ```
+   Or skip the queue with `--now`: answers arrive within minutes and go straight to the review queue, with no `collect` step. It uses Claude Sonnet 5.5 at the standard price, which costs about the same per question as an Opus batch:
+   ```powershell
+   dotnet run --project api/tools/DailyTrivia.ContentTool -- enrich --now --limit 50
+   ```
+   Enriched questions move to the review queue. Each one shows Claude's check: whether it agrees with the marked answer, a difficulty estimate, a better topic, quality issues and weak wrong options. **Check the facts before approving**: nothing reaches players without your approval.
 
 ### Run on Android
 
@@ -123,6 +175,7 @@ api/
   src/DailyTrivia.Domain           entities and domain rules
   src/DailyTrivia.Infrastructure   EF Core DbContext, configurations, migrations
   tests/DailyTrivia.Api.Tests      unit and integration tests
+  tools/DailyTrivia.ContentTool    command-line content importer (Open Trivia DB)
   openapi/                         generated OpenAPI document
 web/
   projects/mobile         Ionic app (Today, Practice, Leaderboards, Profile)
@@ -152,9 +205,9 @@ web/
 ## Security
 
 - **Never commit secrets.** `.gitignore` blocks common secret files: `.env`, private keys and certificates, Android keystores, `google-services.json`, service-account files and local appsettings.
-- **Local API keys:** keep them in .NET user secrets, which are stored outside the repository:
+- **Local API keys and the admin password:** keep them in .NET user secrets, which are stored outside the repository:
   ```powershell
-  dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project api/src/DailyTrivia.Api
+  dotnet user-secrets set "Anthropic:ApiKey" "<key>" --project api/tools/DailyTrivia.ContentTool
   ```
 - **Leaked secrets:** if a secret is ever committed, **rotate it** (issue a new key or password). Deleting the file later doesn't remove it from git history.
 - **Development credentials:** the database credentials in `docker-compose.yml` and `appsettings.Development.json` work only on your machine and must never be reused in production.
