@@ -6,32 +6,8 @@
   ion-card-subtitle {
     color: #fff;
   }
-}
 
-.status {
-  margin: 0 0 8px;
-
-  &.loading {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  ion-spinner {
+    color: #fff;
   }
-
-  &.ok {
-    color: var(--ion-color-success);
-  }
-
-  &.error {
-    color: var(--ion-color-danger);
-  }
-}
-
-.topics {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.topic-chip {
-  --color: #fff;
-  font-weight: 600;
 }

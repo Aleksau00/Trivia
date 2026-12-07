@@ -29,6 +29,7 @@
     "@capacitor/keyboard": "^9.0.0",
     "@capacitor/status-bar": "^9.0.2",
     "@ionic/angular": "^9.0.15",
+    "capacitor-secure-storage-plugin": "^0.15.0",
     "ionicons": "^8.1.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

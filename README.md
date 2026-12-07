@@ -54,9 +54,14 @@ The full specification is in [prd.md](prd.md).
    ```powershell
    docker compose up -d
    ```
-2. **Run the API.** In Development it applies migrations and seeds the topics on startup:
+2. **Run the API.** In Development it applies migrations and seeds the topics plus 48 sample questions on startup:
    ```powershell
    dotnet run --project api/src/DailyTrivia.Api
+   ```
+   Optional: give the API a fixed token-signing key, so sign-ins survive API restarts. Without one, Development uses a temporary key and the app quietly refreshes its tokens.
+   ```powershell
+   $key = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($key)
+   dotnet user-secrets set "Auth:SigningKey" ([Convert]::ToBase64String($key)) --project api/src/DailyTrivia.Api
    ```
    Check that it works:
    - http://localhost:5080/health
@@ -70,7 +75,8 @@ The full specification is in [prd.md](prd.md).
    ```powershell
    npm run start:mobile
    ```
-   The Today tab should say "Connected to http://localhost:5080: 8 topics".
+   On first launch the app creates a guest account, asks for your topics, then shows today's Daily Challenge.
+   The sample questions cover about one day of play per topic; the content importer comes later in M1.
 5. **Run the admin app** at http://localhost:4300:
    ```powershell
    npm run start:admin

@@ -1,0 +1,92 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="leave()" aria-label="Close the challenge">
+        <ion-icon slot="icon-only" name="close" aria-hidden="true" />
+      </ion-button>
+    </ion-buttons>
+    <ion-title>
+      @if (question(); as q) {
+        Question {{ q.slotIndex + 1 }} of {{ q.questionCount }}
+      } @else {
+        Daily Challenge
+      }
+    </ion-title>
+  </ion-toolbar>
+  @if (phase() === 'question' || phase() === 'submitting') {
+    <ion-progress-bar [value]="timeShare()" [color]="secondsLeft() <= 5 ? 'danger' : 'primary'" aria-hidden="true" />
+  }
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (phase() === 'loading') {
+    <div class="center"><ion-spinner name="dots" aria-label="Loading the question" /></div>
+  } @else if (phase() === 'error') {
+    <div class="center">
+      <p role="alert">{{ errorMessage() }}</p>
+      <ion-button fill="outline" (click)="retry()">Try again</ion-button>
+    </div>
+  } @else if (question(); as q) {
+    <div class="meta">
+      <span class="badge" [attr.data-difficulty]="q.difficulty">{{ difficultyLabel(q.difficulty) }}</span>
+      <span class="topic">{{ topicName() }}</span>
+      @if (phase() === 'question' || phase() === 'submitting') {
+        <span class="timer" role="timer" aria-label="Seconds left">
+          <ion-icon name="time-outline" aria-hidden="true" /> {{ secondsLeft() }} s
+        </span>
+      }
+    </div>
+
+    <h1 class="prompt">{{ q.prompt }}</h1>
+
+    <div class="options" role="group" aria-label="Answers">
+      @for (option of q.options; track $index) {
+        <button
+          type="button"
+          class="option"
+          [class.correct]="optionState($index) === 'correct'"
+          [class.wrong]="optionState($index) === 'wrong'"
+          [class.chosen]="chosen() === $index"
+          [disabled]="phase() !== 'question'"
+          (click)="answer($index)"
+        >
+          <span class="text">{{ option }}</span>
+          @switch (optionState($index)) {
+            @case ('correct') {
+              <span class="mark"><ion-icon name="checkmark-circle" aria-hidden="true" /> Correct answer</span>
+            }
+            @case ('wrong') {
+              <span class="mark"><ion-icon name="close-circle" aria-hidden="true" /> Your answer</span>
+            }
+          }
+        </button>
+      }
+    </div>
+
+    @if (result(); as r) {
+      <section class="reveal" aria-live="polite">
+        <h2 data-testid="verdict">
+          @if (r.isCorrect) {
+            Correct! +{{ r.points }} points
+          } @else if (r.timedOut) {
+            Time's up
+          } @else {
+            Not quite
+          }
+        </h2>
+        <p class="explanation">{{ r.explanation }}</p>
+        <p class="score">Score so far: {{ r.score }}</p>
+      </section>
+    }
+  }
+</ion-content>
+
+@if (phase() === 'revealed') {
+  <ion-footer>
+    <ion-toolbar class="ion-padding-horizontal">
+      <ion-button expand="block" (click)="next()">
+        {{ result()?.attemptFinished ? 'See results' : 'Next question' }}
+      </ion-button>
+    </ion-toolbar>
+  </ion-footer>
+}
