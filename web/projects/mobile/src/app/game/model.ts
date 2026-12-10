@@ -70,6 +70,29 @@ export interface HiddenQuestion {
   answer: string;
 }
 
+/** A question in a practice round. Practice is untimed, so all there is to keep is the option picked. */
+export interface PracticeSlot extends Omit<Slot, 'shownAt' | 'answer'> {
+  /** True when it is here because the player got it wrong before. */
+  isReview: boolean;
+  /** The option picked, or null while unanswered. */
+  choice: number | null;
+}
+
+/** An untimed round (PRD FR-P1). */
+export interface PracticeRound {
+  /** The topic it was started for, or null for "My mix". */
+  topicId: number | null;
+  slots: PracticeSlot[];
+}
+
+/** A question the player got wrong and hasn't learned yet (PRD §5.4). */
+export interface ReviewItem {
+  /** Which of the review intervals it is waiting out, starting at 0. */
+  step: number;
+  /** The first date it can come back, yyyy-MM-dd. */
+  due: string;
+}
+
 /**
  * Everything the app saves on the phone. A newer app version must be able to read what an older one saved
  * (PRD §13.3): change the shape only by adding to it, or by raising `version` and converting.
@@ -82,8 +105,27 @@ export interface Progress {
   /** Question id to the date it was last shown. */
   seen: Record<string, string>;
   hidden: HiddenQuestion[];
+  /** Mistakes waiting for review, by question id. */
+  review: Record<string, ReviewItem>;
+  /** How many mistakes have made it through every review interval. */
+  learnedCount: number;
+  /** The latest practice round, finished or not. */
+  practiceRound: PracticeRound | null;
+  practiceRoundsCompleted: number;
+  practiceXp: number;
 }
 
 export function emptyProgress(): Progress {
-  return { version: 1, interests: [], attempts: {}, seen: {}, hidden: [] };
+  return {
+    version: 1,
+    interests: [],
+    attempts: {},
+    seen: {},
+    hidden: [],
+    review: {},
+    learnedCount: 0,
+    practiceRound: null,
+    practiceRoundsCompleted: 0,
+    practiceXp: 0,
+  };
 }
