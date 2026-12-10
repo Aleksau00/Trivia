@@ -17,10 +17,8 @@ export interface AdminQuestionDto {
   options: Array<AdminOptionDto>;
   origin: ContentOrigin;
   prompt: string;
-  scheduledFor: (string | null);
   sourceUrl: (string | null);
   status: QuestionStatus;
-  timesServed: number;
   topicId: (number | null);
   type: QuestionType;
   updatedAt: string;

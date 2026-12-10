@@ -56,237 +56,12 @@
         }
       }
     },
-    "/api/auth/guest": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "summary": "Creates a guest account and returns its first tokens (PRD FR-A1).",
-        "operationId": "CreateGuest",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateGuestRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthTokensDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/auth/refresh": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "summary": "Swaps a refresh token for a new token pair; the old refresh token stops working (PRD FR-A6).",
-        "operationId": "RefreshTokens",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RefreshRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthTokensDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/me": {
-      "get": {
-        "tags": [
-          "Profile"
-        ],
-        "summary": "Returns the signed-in player's profile and current local date.",
-        "operationId": "GetMe",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/me/interests": {
-      "put": {
-        "tags": [
-          "Profile"
-        ],
-        "summary": "Replaces the player's interest topics (PRD FR-T1, FR-T2).",
-        "operationId": "UpdateInterests",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateInterestsRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/me/time-zone": {
-      "put": {
-        "tags": [
-          "Profile"
-        ],
-        "summary": "Changes the player's time zone; allowed once per 24 hours (PRD FR-Z3).",
-        "operationId": "UpdateTimeZone",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateTimeZoneRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MeDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/topics": {
       "get": {
         "tags": [
           "Topics"
         ],
-        "summary": "Lists the active topics a player can pick as interests.",
+        "summary": "Lists the active topics.",
         "operationId": "GetTopics",
         "responses": {
           "200": {
@@ -298,252 +73,6 @@
                   "items": {
                     "$ref": "#/components/schemas/TopicDto"
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/daily/today": {
-      "get": {
-        "tags": [
-          "Daily"
-        ],
-        "summary": "Returns the status of the player's Daily Challenge for their current local date.",
-        "operationId": "GetDailyToday",
-        "responses": {
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DailyTodayDto"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/daily/today/start": {
-      "post": {
-        "tags": [
-          "Daily"
-        ],
-        "summary": "Composes today's 5 questions on first call (PRD FR-D2); later calls return the same attempt.",
-        "operationId": "StartDaily",
-        "responses": {
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DailyTodayDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/daily/today/question": {
-      "get": {
-        "tags": [
-          "Daily"
-        ],
-        "summary": "Delivers the current question and starts its server-side clock (PRD FR-D4, FR-D5).",
-        "operationId": "GetDailyQuestion",
-        "responses": {
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DailyQuestionDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/daily/today/answer": {
-      "post": {
-        "tags": [
-          "Daily"
-        ],
-        "summary": "Scores an answer to the current question; repeating a submitted answer returns the same result.",
-        "operationId": "SubmitDailyAnswer",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubmitAnswerRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AnswerResultDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/daily/{date}/result": {
-      "get": {
-        "tags": [
-          "Daily"
-        ],
-        "summary": "Returns the results of the player's finished Daily Challenge for a local date (PRD FR-D8).",
-        "operationId": "GetDailyResult",
-        "parameters": [
-          {
-            "name": "date",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date"
-            }
-          }
-        ],
-        "responses": {
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DailyResultDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -741,7 +270,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Returns one question with its correct answer, schedule and usage.",
+        "summary": "Returns one question with its correct answer and Claude's notes.",
         "operationId": "AdminGetQuestion",
         "parameters": [
           {
@@ -801,7 +330,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Edits a question. A question already played or scheduled keeps its type and option count.",
+        "summary": "Edits a question.",
         "operationId": "AdminUpdateQuestion",
         "parameters": [
           {
@@ -867,16 +396,6 @@
           },
           "404": {
             "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -975,7 +494,7 @@
         "tags": [
           "Admin"
         ],
-        "summary": "Counts questions per topic and status, and the days of daily content left per topic.",
+        "summary": "Counts questions per topic and status.",
         "operationId": "AdminGetContentStats",
         "responses": {
           "401": {
@@ -1062,8 +581,6 @@
           "attribution",
           "status",
           "options",
-          "scheduledFor",
-          "timesServed",
           "createdAt",
           "updatedAt",
           "aiReview"
@@ -1116,17 +633,6 @@
             "items": {
               "$ref": "#/components/schemas/AdminOptionDto"
             }
-          },
-          "scheduledFor": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "timesServed": {
-            "type": "integer",
-            "format": "int32"
           },
           "createdAt": {
             "type": "string",
@@ -1271,100 +777,12 @@
           }
         }
       },
-      "AnswerResultDto": {
-        "required": [
-          "slotIndex",
-          "isCorrect",
-          "timedOut",
-          "chosenOptionIndex",
-          "correctOptionIndex",
-          "points",
-          "explanation",
-          "sourceUrl",
-          "score",
-          "attemptFinished"
-        ],
-        "type": "object",
-        "properties": {
-          "slotIndex": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isCorrect": {
-            "type": "boolean"
-          },
-          "timedOut": {
-            "type": "boolean"
-          },
-          "chosenOptionIndex": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "correctOptionIndex": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "points": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "explanation": {
-            "type": "string"
-          },
-          "sourceUrl": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "score": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "attemptFinished": {
-            "type": "boolean"
-          }
-        }
-      },
       "AnswerVerdict": {
         "enum": [
           "agrees",
           "disagrees",
           "unsure"
         ]
-      },
-      "AuthTokensDto": {
-        "required": [
-          "userId",
-          "accessToken",
-          "accessTokenExpiresAt",
-          "refreshToken",
-          "refreshTokenExpiresAt"
-        ],
-        "type": "object",
-        "properties": {
-          "userId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "accessToken": {
-            "type": "string"
-          },
-          "accessTokenExpiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "refreshToken": {
-            "type": "string"
-          },
-          "refreshTokenExpiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
       },
       "ChangeStatusRequest": {
         "required": [
@@ -1388,7 +806,6 @@
         "required": [
           "topics",
           "approvedTotal",
-          "bufferAlertDays",
           "unassigned"
         ],
         "type": "object",
@@ -1403,235 +820,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "bufferAlertDays": {
-            "type": "integer",
-            "format": "int32"
-          },
           "unassigned": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "CreateGuestRequest": {
-        "required": [
-          "timeZone"
-        ],
-        "type": "object",
-        "properties": {
-          "timeZone": {
-            "type": "string"
-          }
-        }
-      },
-      "DailyQuestionDto": {
-        "required": [
-          "slotIndex",
-          "questionCount",
-          "topicId",
-          "difficulty",
-          "type",
-          "prompt",
-          "options",
-          "timeLimitMs",
-          "remainingMs"
-        ],
-        "type": "object",
-        "properties": {
-          "slotIndex": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "questionCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "topicId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "difficulty": {
-            "$ref": "#/components/schemas/Difficulty"
-          },
-          "type": {
-            "$ref": "#/components/schemas/QuestionType"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "timeLimitMs": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "remainingMs": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "DailyResultDto": {
-        "required": [
-          "localDate",
-          "status",
-          "score",
-          "maxScore",
-          "correctCount",
-          "questionCount",
-          "totalElapsedMs",
-          "slots"
-        ],
-        "type": "object",
-        "properties": {
-          "localDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "status": {
-            "$ref": "#/components/schemas/DailyStatus"
-          },
-          "score": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "maxScore": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "correctCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "questionCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalElapsedMs": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "slots": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DailyResultSlotDto"
-            }
-          }
-        }
-      },
-      "DailyResultSlotDto": {
-        "required": [
-          "slotIndex",
-          "topicId",
-          "difficulty",
-          "prompt",
-          "correctAnswer",
-          "chosenAnswer",
-          "answered",
-          "isCorrect",
-          "timedOut",
-          "elapsedMs",
-          "points"
-        ],
-        "type": "object",
-        "properties": {
-          "slotIndex": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "topicId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "difficulty": {
-            "$ref": "#/components/schemas/Difficulty"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "correctAnswer": {
-            "type": "string"
-          },
-          "chosenAnswer": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "answered": {
-            "type": "boolean"
-          },
-          "isCorrect": {
-            "type": "boolean"
-          },
-          "timedOut": {
-            "type": "boolean"
-          },
-          "elapsedMs": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "points": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "DailyStatus": {
-        "enum": [
-          "notStarted",
-          "inProgress",
-          "completed",
-          "incomplete"
-        ]
-      },
-      "DailyTodayDto": {
-        "required": [
-          "localDate",
-          "status",
-          "hasInterests",
-          "questionCount",
-          "answeredCount",
-          "score",
-          "correctCount",
-          "maxScore"
-        ],
-        "type": "object",
-        "properties": {
-          "localDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "status": {
-            "$ref": "#/components/schemas/DailyStatus"
-          },
-          "hasInterests": {
-            "type": "boolean"
-          },
-          "questionCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "answeredCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "score": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "correctCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "maxScore": {
             "type": "integer",
             "format": "int32"
           }
@@ -1715,43 +904,6 @@
                 "type": "string"
               }
             }
-          }
-        }
-      },
-      "MeDto": {
-        "required": [
-          "id",
-          "displayName",
-          "isGuest",
-          "timeZone",
-          "interestTopicIds",
-          "localDate"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "isGuest": {
-            "type": "boolean"
-          },
-          "timeZone": {
-            "type": "string"
-          },
-          "interestTopicIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          "localDate": {
-            "type": "string",
-            "format": "date"
           }
         }
       },
@@ -1843,17 +995,6 @@
           "trueFalse"
         ]
       },
-      "RefreshRequest": {
-        "required": [
-          "refreshToken"
-        ],
-        "type": "object",
-        "properties": {
-          "refreshToken": {
-            "type": "string"
-          }
-        }
-      },
       "SaveOptionRequest": {
         "required": [
           "text",
@@ -1914,26 +1055,6 @@
           }
         }
       },
-      "SubmitAnswerRequest": {
-        "required": [
-          "slotIndex",
-          "optionIndex"
-        ],
-        "type": "object",
-        "properties": {
-          "slotIndex": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "optionIndex": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          }
-        }
-      },
       "TopicContentStatsDto": {
         "required": [
           "topicId",
@@ -1941,8 +1062,7 @@
           "inReview",
           "approved",
           "hidden",
-          "archived",
-          "daysOfDailyContent"
+          "archived"
         ],
         "type": "object",
         "properties": {
@@ -1967,10 +1087,6 @@
             "format": "int32"
           },
           "archived": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "daysOfDailyContent": {
             "type": "integer",
             "format": "int32"
           }
@@ -1999,32 +1115,6 @@
             "type": "string"
           }
         }
-      },
-      "UpdateInterestsRequest": {
-        "required": [
-          "topicIds"
-        ],
-        "type": "object",
-        "properties": {
-          "topicIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        }
-      },
-      "UpdateTimeZoneRequest": {
-        "required": [
-          "timeZone"
-        ],
-        "type": "object",
-        "properties": {
-          "timeZone": {
-            "type": "string"
-          }
-        }
       }
     }
   },
@@ -2033,16 +1123,7 @@
       "name": "Admin"
     },
     {
-      "name": "Auth"
-    },
-    {
-      "name": "Profile"
-    },
-    {
       "name": "Topics"
-    },
-    {
-      "name": "Daily"
     }
   ]
 }

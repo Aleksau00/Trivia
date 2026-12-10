@@ -14,7 +14,7 @@ public static class TopicEndpoints
 
         group.MapGet("/", GetTopics)
             .WithName("GetTopics")
-            .WithSummary("Lists the active topics a player can pick as interests.");
+            .WithSummary("Lists the active topics.");
 
         return app;
     }

@@ -50,25 +50,6 @@ internal sealed class QuestionOptionConfiguration : IEntityTypeConfiguration<Que
     }
 }
 
-internal sealed class DailyTrioConfiguration : IEntityTypeConfiguration<DailyTrio>
-{
-    public void Configure(EntityTypeBuilder<DailyTrio> builder)
-    {
-        builder.ToTable("daily_trios");
-        builder.HasKey(t => new { t.Date, t.TopicId });
-
-        builder.HasOne<Topic>().WithMany().HasForeignKey(t => t.TopicId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Question>().WithMany().HasForeignKey(t => t.EasyQuestionId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Question>().WithMany().HasForeignKey(t => t.MediumQuestionId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Question>().WithMany().HasForeignKey(t => t.HardQuestionId).OnDelete(DeleteBehavior.Restrict);
-
-        // A question is used as a daily at most once (PRD §11.2).
-        builder.HasIndex(t => t.EasyQuestionId).IsUnique();
-        builder.HasIndex(t => t.MediumQuestionId).IsUnique();
-        builder.HasIndex(t => t.HardQuestionId).IsUnique();
-    }
-}
-
 internal sealed class ContentBatchConfiguration : IEntityTypeConfiguration<ContentBatch>
 {
     public void Configure(EntityTypeBuilder<ContentBatch> builder)

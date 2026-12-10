@@ -7,6 +7,32 @@ public static partial class QuestionRules
 {
     public const int MaxSourceUrlLength = 500;
 
+    /// <summary>Flags from Claude's check that keep an unreviewed question out of the app.</summary>
+    private static readonly QualityIssue[] KeptOutIssues =
+        [QualityIssue.Ambiguous, QualityIssue.TimeSensitive, QualityIssue.UnsuitableFor13Plus];
+
+    /// <summary>
+    /// Whether a question is exported into the app (PRD §11.2): it has a topic and follows the format rules, and it is
+    /// either approved, or unreviewed and not doubted or flagged by Claude. Review is optional because it spoils the
+    /// question for the only player (ADR 0004).
+    /// </summary>
+    public static bool ShipsInApp(Question question)
+    {
+        ArgumentNullException.ThrowIfNull(question);
+        if (question.TopicId is null || Validate(question, forApproval: false).Count > 0)
+        {
+            return false;
+        }
+
+        return question.Status switch
+        {
+            QuestionStatus.Approved => true,
+            QuestionStatus.Draft or QuestionStatus.InReview => question.AiReview is not { } review
+                || (review.Verdict == AnswerVerdict.Agrees && !review.Issues.Intersect(KeptOutIssues).Any()),
+            _ => false,
+        };
+    }
+
     /// <summary>
     /// Checks a question and returns problems keyed by field (topicId, prompt, options, explanation, sourceUrl); empty when valid.
     /// Drafts may lack an explanation; approval (<paramref name="forApproval"/>) needs everything a player will see.

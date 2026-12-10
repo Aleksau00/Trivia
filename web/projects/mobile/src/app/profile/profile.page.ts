@@ -8,12 +8,13 @@ import {
   IonLabel,
   IonList,
   IonListHeader,
-  IonText,
+  IonNote,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { PlayerService } from '../core/player.service';
+import { GameService } from '../game/game.service';
 
+/** Profile tab: topics, flagged questions and credits (PRD §12.1). Stats join it in milestone M3. */
 @Component({
   selector: 'dt-profile',
   imports: [
@@ -26,7 +27,7 @@ import { PlayerService } from '../core/player.service';
     IonItem,
     IonLabel,
     IonButton,
-    IonText,
+    IonNote,
     RouterLink,
   ],
   template: `
@@ -37,16 +38,6 @@ import { PlayerService } from '../core/player.service';
     </ion-header>
     <ion-content [fullscreen]="true">
       <ion-list>
-        <ion-item>
-          @if (me(); as me) {
-            <ion-label>
-              <h2>{{ me.displayName }}</h2>
-              <p>{{ me.isGuest ? 'Guest account' : 'Linked account' }} · {{ me.timeZone }}</p>
-            </ion-label>
-          } @else {
-            <ion-label color="medium">Can't reach the server right now.</ion-label>
-          }
-        </ion-item>
         <ion-list-header>
           <ion-label>Your topics</ion-label>
         </ion-list-header>
@@ -54,23 +45,49 @@ import { PlayerService } from '../core/player.service';
           <ion-label class="ion-text-wrap">{{ topicNames() }}</ion-label>
           <ion-button slot="end" fill="clear" routerLink="/onboarding" [queryParams]="{ edit: 1 }">Edit</ion-button>
         </ion-item>
+
+        <ion-list-header>
+          <ion-label>Questions you marked as wrong</ion-label>
+        </ion-list-header>
+        @for (question of hidden(); track question.id) {
+          <ion-item>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ question.prompt }}</h3>
+              <p>Listed answer: {{ question.answer }} (question {{ question.id }})</p>
+            </ion-label>
+          </ion-item>
+        } @empty {
+          <ion-item>
+            <ion-label color="medium">None. Use “This question is wrong” after answering one.</ion-label>
+          </ion-item>
+        }
       </ion-list>
-      <ion-text color="medium" class="ion-padding">
-        <p class="ion-padding-horizontal">Stats, topic mastery, achievements and settings arrive in milestones M2-M3.</p>
-      </ion-text>
+      <ion-note class="credits">{{ attribution() }}</ion-note>
     </ion-content>
+  `,
+  styles: `
+    .credits {
+      display: block;
+      padding: 16px;
+      font-size: 0.8rem;
+    }
   `,
 })
 export class ProfilePage {
-  private readonly player = inject(PlayerService);
+  private readonly game = inject(GameService);
 
-  protected readonly me = this.player.me;
+  protected readonly hidden = this.game.hidden;
+  protected readonly attribution = this.game.attribution;
   protected readonly topicNames = computed(() => {
-    const ids = this.me()?.interestTopicIds ?? [];
-    return this.player.topics().filter((t) => ids.includes(t.id)).map((t) => t.name).join(', ');
+    const ids = this.game.interests();
+    return this.game
+      .topics()
+      .filter((t) => ids.includes(t.id))
+      .map((t) => t.name)
+      .join(', ');
   });
 
   constructor() {
-    void this.player.loadTopics().catch(() => undefined);
+    void this.game.ready().catch(() => undefined);
   }
 }

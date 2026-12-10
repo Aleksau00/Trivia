@@ -520,3 +520,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Question batches being drafted in Claude Code (content tool draft-export)
+drafts/

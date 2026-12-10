@@ -13,20 +13,12 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { checkmarkCircle, close, closeCircle, timeOutline } from 'ionicons/icons';
-import {
-  AnswerResultDto,
-  Api,
-  DailyQuestionDto,
-  getDailyQuestion,
-  submitDailyAnswer,
-} from '@daily-trivia/shared';
-import { PlayerService } from '../core/player.service';
-import { problemCode } from '../core/problem';
+import { checkmarkCircle, close, closeCircle, flagOutline, timeOutline } from 'ionicons/icons';
+import { AnswerResult, GameService, QuestionView } from '../game/game.service';
 
 type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'error';
 
-/** How often the on-screen countdown updates. The server keeps the authoritative clock (PRD FR-D5). */
+/** How often the on-screen countdown updates. The game measures the time from when the question appeared (FR-D5). */
 const TICK_MS = 100;
 
 export function difficultyLabel(difficulty: string): string {
@@ -52,13 +44,14 @@ export function difficultyLabel(difficulty: string): string {
   styleUrl: './play.page.scss',
 })
 export class PlayPage {
-  private readonly api = inject(Api);
+  private readonly game = inject(GameService);
   private readonly router = inject(Router);
-  private readonly player = inject(PlayerService);
 
   protected readonly phase = signal<Phase>('loading');
-  protected readonly question = signal<DailyQuestionDto | null>(null);
-  protected readonly result = signal<AnswerResultDto | null>(null);
+  protected readonly question = signal<QuestionView | null>(null);
+  protected readonly result = signal<AnswerResult | null>(null);
+  /** True once the player has said the question on screen is wrong. */
+  protected readonly flagged = signal(false);
   protected readonly chosen = signal<number | null>(null);
   protected readonly remainingMs = signal(0);
   protected readonly errorMessage = signal('');
@@ -70,19 +63,18 @@ export class PlayPage {
   });
   protected readonly topicName = computed(() => {
     const q = this.question();
-    return q ? (this.player.topics().find((t) => t.id === q.topicId)?.name ?? '') : '';
+    return q ? (this.game.topic(q.topicId)?.name ?? '') : '';
   });
   protected readonly difficultyLabel = difficultyLabel;
 
   private deadline = 0;
   private timer: ReturnType<typeof setInterval> | undefined;
-  /** An answer whose request failed, kept so Retry can re-send it. */
-  private unsent: { slotIndex: number; optionIndex: number | null } | null = null;
+  /** An answer that couldn't be saved, kept so Retry can save it. */
+  private unsaved: { question: QuestionView; choice: number | null } | null = null;
 
   constructor() {
-    addIcons({ checkmarkCircle, closeCircle, close, timeOutline });
+    addIcons({ checkmarkCircle, closeCircle, close, flagOutline, timeOutline });
     inject(DestroyRef).onDestroy(() => this.stopTimer());
-    void this.player.loadTopics().catch(() => undefined);
     void this.loadQuestion();
   }
 
@@ -90,20 +82,20 @@ export class PlayPage {
     this.phase.set('loading');
     this.result.set(null);
     this.chosen.set(null);
+    this.flagged.set(false);
     try {
-      const question = await this.api.invoke(getDailyQuestion);
-      this.question.set(question);
-      this.phase.set('question');
-      this.startTimer(question.remainingMs);
-    } catch (error) {
-      const code = problemCode(error);
-      if (code === 'daily_finished') {
+      const next = await this.game.nextQuestion();
+      if (next.kind === 'finished') {
         await this.showResults();
-      } else if (code === 'daily_not_started') {
+      } else if (next.kind === 'notStarted') {
         await this.leave();
       } else {
-        this.fail('Couldn’t load the question. Check your connection and try again.');
+        this.question.set(next.question);
+        this.phase.set('question');
+        this.startTimer(next.question.remainingMs);
       }
+    } catch {
+      this.fail('Couldn’t load the question. Please try again.');
     }
   }
 
@@ -115,18 +107,24 @@ export class PlayPage {
     }
     this.stopTimer();
     this.chosen.set(index);
-    await this.send(question.slotIndex, index);
+    await this.submit(question, index);
   }
 
-  /**
-   * After an error: re-sends a failed answer (answers are idempotent on the server, so a duplicate is harmless),
-   * or loads the question again.
-   */
+  /** After an error: saves a failed answer again (answering twice changes nothing), or reloads the question. */
   protected async retry(): Promise<void> {
-    if (this.unsent) {
-      await this.send(this.unsent.slotIndex, this.unsent.optionIndex);
+    if (this.unsaved) {
+      await this.submit(this.unsaved.question, this.unsaved.choice);
     } else {
       await this.loadQuestion();
+    }
+  }
+
+  /** "This question is wrong": it won't be asked again (PRD FR-R1). */
+  protected async flag(): Promise<void> {
+    const question = this.question();
+    if (question) {
+      await this.game.hide(question.date, question.slotIndex);
+      this.flagged.set(true);
     }
   }
 
@@ -154,15 +152,15 @@ export class PlayPage {
     return index === result.chosenOptionIndex ? 'wrong' : 'idle';
   }
 
-  private async send(slotIndex: number, optionIndex: number | null): Promise<void> {
+  private async submit(question: QuestionView, choice: number | null): Promise<void> {
     this.phase.set('submitting');
-    this.unsent = null;
+    this.unsaved = null;
     try {
-      this.result.set(await this.api.invoke(submitDailyAnswer, { body: { slotIndex, optionIndex } }));
+      this.result.set(await this.game.answer(question.date, question.slotIndex, choice));
       this.phase.set('revealed');
     } catch {
-      this.unsent = { slotIndex, optionIndex };
-      this.fail('Your answer didn’t reach the server. Check your connection and try again.');
+      this.unsaved = { question, choice };
+      this.fail('Couldn’t save your answer. Please try again.');
     }
   }
 

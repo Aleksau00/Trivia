@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { adminGetContentStats, Api, ContentStatsDto } from '@daily-trivia/shared';
 import { Topics } from '../core/content';
 
-/** PRD §11.3: content volume is the main operating constraint, so it gets the front page. */
+/** Question counts by topic and status (PRD §11.6). */
 @Component({
   selector: 'adm-dashboard',
   imports: [RouterLink],
@@ -27,7 +27,6 @@ import { Topics } from '../core/content';
             <th scope="col" class="num">In review</th>
             <th scope="col" class="num">Approved</th>
             <th scope="col" class="num">Hidden / archived</th>
-            <th scope="col" class="num">Days of daily content</th>
           </tr>
         </thead>
         <tbody>
@@ -38,25 +37,19 @@ import { Topics } from '../core/content';
               <td class="num">{{ row.inReview }}</td>
               <td class="num">{{ row.approved }}</td>
               <td class="num">{{ row.hidden + row.archived }}</td>
-              <td class="num">
-                {{ row.daysOfDailyContent }}
-                @if (row.daysOfDailyContent < s.bufferAlertDays) {
-                  <span class="badge warn">Low</span>
-                }
-              </td>
             </tr>
           }
         </tbody>
       </table>
       @if (s.unassigned > 0) {
         <p class="note">
-          {{ s.unassigned }} questions have no topic yet (Open Trivia DB's General Knowledge). Claude assigns one when it
-          enriches them, or set it in the question editor.
+          {{ s.unassigned }} questions have no topic yet (Open Trivia DB's General Knowledge), so they aren't in the app.
+          Claude assigns one when it drafts them, or set it in the question editor.
         </p>
       }
       <p class="hint">
-        Days of daily content: how many more days each topic can fill its shared easy, medium and hard questions from
-        approved questions not used yet. Below {{ s.bufferAlertDays }} days it is marked low (PRD §11.3).
+        Reviewing is optional: the content tool's <code>export</code> command also puts unreviewed questions in the app,
+        except ones Claude doubts or flags (PRD §11.2).
       </p>
     } @else {
       <p>Loading…</p>

@@ -1,8 +1,5 @@
-using System.Globalization;
 using DailyTrivia.Api.Auth;
 using DailyTrivia.Api.Common;
-using DailyTrivia.Api.Features.Daily;
-using DailyTrivia.Domain.Configuration;
 using DailyTrivia.Domain.Content;
 using DailyTrivia.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -28,7 +25,7 @@ public static class AdminQuestionEndpoints
 
         group.MapGet("/questions/{id:int}", GetQuestion)
             .WithName("AdminGetQuestion")
-            .WithSummary("Returns one question with its correct answer, schedule and usage.")
+            .WithSummary("Returns one question with its correct answer and Claude's notes.")
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/questions", CreateQuestion)
@@ -37,9 +34,8 @@ public static class AdminQuestionEndpoints
 
         group.MapPut("/questions/{id:int}", UpdateQuestion)
             .WithName("AdminUpdateQuestion")
-            .WithSummary("Edits a question. A question already played or scheduled keeps its type and option count.")
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .WithSummary("Edits a question.")
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/questions/{id:int}/status", ChangeStatus)
             .WithName("AdminChangeQuestionStatus")
@@ -48,7 +44,7 @@ public static class AdminQuestionEndpoints
 
         group.MapGet("/stats", GetStats)
             .WithName("AdminGetContentStats")
-            .WithSummary("Counts questions per topic and status, and the days of daily content left per topic.");
+            .WithSummary("Counts questions per topic and status.");
 
         return app;
     }
@@ -123,7 +119,7 @@ public static class AdminQuestionEndpoints
         int id, AppDbContext db, CancellationToken ct)
     {
         var question = await db.Questions.AsNoTracking().Include(q => q.Options).SingleOrDefaultAsync(q => q.Id == id, ct);
-        return question is null ? NotFound() : TypedResults.Ok(await ToDtoAsync(db, question, ct));
+        return question is null ? NotFound() : TypedResults.Ok(ToDto(question));
     }
 
     private static async Task<Results<Created<AdminQuestionDto>, ValidationProblem>> CreateQuestion(
@@ -149,7 +145,7 @@ public static class AdminQuestionEndpoints
 
         db.Questions.Add(question);
         await db.SaveChangesAsync(ct);
-        return TypedResults.Created($"/api/admin/questions/{question.Id}", await ToDtoAsync(db, question, ct));
+        return TypedResults.Created($"/api/admin/questions/{question.Id}", ToDto(question));
     }
 
     private static async Task<Results<Ok<AdminQuestionDto>, ValidationProblem, ProblemHttpResult>> UpdateQuestion(
@@ -163,15 +159,6 @@ public static class AdminQuestionEndpoints
 
         var options = question.Options.OrderBy(o => o.SortOrder).ToList();
         var shapeChanges = request.Type != question.Type || request.Options.Count != options.Count;
-        if (shapeChanges && await IsInUseAsync(db, id, ct))
-        {
-            // Played attempts store option ids, so a used question's options are edited in place, never replaced.
-            return ApiProblems.Create(
-                StatusCodes.Status409Conflict,
-                "question_in_use",
-                "This question has been played or scheduled, so its type and number of options can't change.");
-        }
-
         Apply(question, request, time.GetUtcNow());
         if (shapeChanges)
         {
@@ -194,7 +181,7 @@ public static class AdminQuestionEndpoints
         }
 
         await db.SaveChangesAsync(ct);
-        return TypedResults.Ok(await ToDtoAsync(db, question, ct));
+        return TypedResults.Ok(ToDto(question));
     }
 
     private static async Task<Results<Ok<AdminQuestionDto>, ValidationProblem, ProblemHttpResult>> ChangeStatus(
@@ -222,7 +209,7 @@ public static class AdminQuestionEndpoints
             await db.SaveChangesAsync(ct);
         }
 
-        return TypedResults.Ok(await ToDtoAsync(db, question, ct));
+        return TypedResults.Ok(ToDto(question));
     }
 
     private static async Task<Ok<ContentStatsDto>> GetStats(AppDbContext db, CancellationToken ct)
@@ -232,42 +219,22 @@ public static class AdminQuestionEndpoints
             .Select(g => new { g.Key.TopicId, g.Key.Status, Count = g.Count() })
             .ToListAsync(ct);
 
-        // A topic needs one unscheduled approved question of each difficulty per future day (PRD §11.3).
-        var scheduled = DailyComposition.ScheduledQuestionIds(db.DailyTrios);
-        var unscheduled = await db.Questions
-            .Where(q => q.Status == QuestionStatus.Approved && !scheduled.Contains(q.Id))
-            .GroupBy(q => new { q.TopicId, q.Difficulty })
-            .Select(g => new { g.Key.TopicId, g.Key.Difficulty, Count = g.Count() })
-            .ToListAsync(ct);
-
         var topics = await db.Topics.AsNoTracking().OrderBy(t => t.SortOrder).Select(t => t.Id).ToListAsync(ct);
         var stats = topics.Select(topicId =>
         {
             int Count(QuestionStatus status) =>
                 counts.Where(c => c.TopicId == topicId && c.Status == status).Sum(c => c.Count);
-            var days = Enum.GetValues<Difficulty>().Min(d =>
-                unscheduled.Where(u => u.TopicId == topicId && u.Difficulty == d).Sum(u => u.Count));
             return new TopicContentStatsDto(
                 topicId,
                 Count(QuestionStatus.Draft),
                 Count(QuestionStatus.InReview),
                 Count(QuestionStatus.Approved),
                 Count(QuestionStatus.Hidden),
-                Count(QuestionStatus.Archived),
-                days);
+                Count(QuestionStatus.Archived));
         }).ToList();
 
-        // PRD §11.3: alert below N days of buffer, N from app_config (Appendix B).
-        const string alertKey = "content.buffer_alert_days";
-        var alertJson = await db.AppSettings.AsNoTracking()
-                .Where(s => s.Key == alertKey)
-                .Select(s => s.ValueJson)
-                .SingleOrDefaultAsync(ct)
-            ?? AppSettingDefaults.All.Single(s => s.Key == alertKey).ValueJson;
-        var alertDays = int.Parse(alertJson, NumberStyles.Integer, CultureInfo.InvariantCulture);
-
         var unassigned = counts.Where(c => c.TopicId == null && c.Status is QuestionStatus.Draft or QuestionStatus.InReview).Sum(c => c.Count);
-        return TypedResults.Ok(new ContentStatsDto(stats, stats.Sum(s => s.Approved), alertDays, unassigned));
+        return TypedResults.Ok(new ContentStatsDto(stats, stats.Sum(s => s.Approved), unassigned));
     }
 
     private static void Apply(Question question, SaveQuestionRequest request, DateTimeOffset now)
@@ -296,20 +263,8 @@ public static class AdminQuestionEndpoints
         return problems;
     }
 
-    private static async Task<bool> IsInUseAsync(AppDbContext db, int questionId, CancellationToken ct) =>
-        await db.DailyAttemptSlots.AnyAsync(s => s.QuestionId == questionId, ct)
-        || await DailyComposition.ScheduledQuestionIds(db.DailyTrios).ContainsAsync(questionId, ct);
-
-    private static async Task<AdminQuestionDto> ToDtoAsync(AppDbContext db, Question question, CancellationToken ct)
-    {
-        var id = question.Id;
-        var scheduledFor = await db.DailyTrios
-            .Where(t => t.EasyQuestionId == id || t.MediumQuestionId == id || t.HardQuestionId == id)
-            .Select(t => (DateOnly?)t.Date)
-            .FirstOrDefaultAsync(ct);
-        var timesServed = await db.DailyAttemptSlots.CountAsync(s => s.QuestionId == id, ct);
-
-        return new AdminQuestionDto(
+    private static AdminQuestionDto ToDto(Question question) =>
+        new(
             question.Id,
             question.TopicId,
             question.Type,
@@ -321,8 +276,6 @@ public static class AdminQuestionEndpoints
             question.Attribution,
             question.Status,
             [.. question.Options.OrderBy(o => o.SortOrder).Select(o => new AdminOptionDto(o.Id, o.Text, o.IsCorrect))],
-            scheduledFor,
-            timesServed,
             question.CreatedAt,
             question.UpdatedAt,
             question.AiReview is { } review
@@ -338,7 +291,6 @@ public static class AdminQuestionEndpoints
                     review.Issues,
                     [.. review.WeakDistractors.Select(d => new DistractorNoteDto(d.Option, d.Replacement, d.Reason))])
                 : null);
-    }
 
     private static ProblemHttpResult NotFound() =>
         ApiProblems.Create(StatusCodes.Status404NotFound, "question_not_found", "No question has this id.");

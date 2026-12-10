@@ -13,12 +13,12 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
-import { Api, DailyTodayDto, getDailyToday, startDaily } from '@daily-trivia/shared';
-import { isUnreachable, problemCode } from '../core/problem';
+import { NoQuestionsError } from '../game/daily-engine';
+import { GameService, TodaySummary } from '../game/game.service';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
-/** Today tab: the Daily Challenge card (PRD §12.2). */
+/** Today tab: the Daily Challenge card (PRD §12.1). */
 @Component({
   selector: 'dt-today',
   imports: [
@@ -38,11 +38,11 @@ type LoadState = 'loading' | 'ready' | 'error';
   styleUrl: './today.page.scss',
 })
 export class TodayPage {
-  private readonly api = inject(Api);
+  private readonly game = inject(GameService);
   private readonly router = inject(Router);
 
   protected readonly state = signal<LoadState>('loading');
-  protected readonly today = signal<DailyTodayDto | null>(null);
+  protected readonly today = signal<TodaySummary | null>(null);
   protected readonly message = signal('');
   protected readonly starting = signal(false);
 
@@ -56,31 +56,24 @@ export class TodayPage {
       this.state.set('loading');
     }
     try {
-      this.today.set(await this.api.invoke(getDailyToday));
+      this.today.set(await this.game.today());
       this.state.set('ready');
-    } catch (error) {
-      this.message.set(
-        isUnreachable(error)
-          ? "Can't reach the server. Check your connection and try again."
-          : 'Something went wrong loading today’s challenge.',
-      );
-      this.state.set('error');
+    } catch {
+      this.fail('Something went wrong loading today’s challenge.');
     }
   }
 
   protected async play(): Promise<void> {
-    const today = this.today();
-    if (today?.status === 'notStarted') {
+    if (this.today()?.status === 'notStarted') {
       this.starting.set(true);
       try {
-        this.today.set(await this.api.invoke(startDaily));
+        await this.game.start();
       } catch (error) {
-        this.message.set(
-          problemCode(error) === 'daily_unavailable'
-            ? 'Today’s questions are not ready yet. Please try again later.'
+        this.fail(
+          error instanceof NoQuestionsError
+            ? 'There are no questions left for your topics. Pick more topics in Profile.'
             : 'Couldn’t start the challenge. Please try again.',
         );
-        this.state.set('error');
         return;
       } finally {
         this.starting.set(false);
@@ -90,6 +83,11 @@ export class TodayPage {
   }
 
   protected async showResults(): Promise<void> {
-    await this.router.navigate(['/daily/result', this.today()!.localDate]);
+    await this.router.navigate(['/daily/result', this.today()!.date]);
+  }
+
+  private fail(message: string): void {
+    this.message.set(message);
+    this.state.set('error');
   }
 }

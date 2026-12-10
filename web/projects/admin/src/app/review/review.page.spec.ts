@@ -30,8 +30,6 @@ function question(id: number, explanation = ''): AdminQuestionDto {
       { id: id * 10, text: 'True', isCorrect: true },
       { id: id * 10 + 1, text: 'False', isCorrect: false },
     ],
-    scheduledFor: null,
-    timesServed: 0,
     createdAt: '2026-12-01T00:00:00Z',
     updatedAt: '2026-12-01T00:00:00Z',
     aiReview,

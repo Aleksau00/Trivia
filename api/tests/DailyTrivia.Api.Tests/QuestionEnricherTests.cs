@@ -89,7 +89,7 @@ public class QuestionEnricherTests(ApiFactory factory) : IClassFixture<ApiFactor
         // The reviewer sees Claude's notes in the admin app.
         using var admin = factory.CreateClient();
         admin.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await factory.AdminTokenAsync());
-        var dto = await admin.GetFromJsonAsync<AdminQuestionDto>($"/api/admin/questions/{good}", TestPlayer.Json, Ct);
+        var dto = await admin.GetFromJsonAsync<AdminQuestionDto>($"/api/admin/questions/{good}", TestHttp.Json, Ct);
         Assert.Equal(AnswerVerdict.Disagrees, dto!.AiReview!.Verdict);
         Assert.True(dto.AiReview.ExplanationDrafted);
     }

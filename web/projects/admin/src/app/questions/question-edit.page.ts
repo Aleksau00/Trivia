@@ -30,10 +30,6 @@ import { MAX_EXPLANATION, MAX_PROMPT, QuestionForm, questionForm, resetOptions, 
         @if (q.attribution) {
           · {{ q.attribution }}
         }
-        @if (q.scheduledFor) {
-          · Daily on {{ q.scheduledFor }}
-        }
-        · Played {{ q.timesServed }} times
       </p>
       @if (q.aiReview; as review) {
         <adm-ai-review class="panel" [review]="review" [difficulty]="q.difficulty" [topicId]="q.topicId" />

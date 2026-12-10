@@ -1,0 +1,300 @@
+import { inject, Injectable, signal } from '@angular/core';
+import {
+  closeStale,
+  composeDaily,
+  correctCount,
+  currentSlotIndex,
+  expireOverdue,
+  localDate,
+  maxScore,
+  recordAnswer,
+  score,
+} from './daily-engine';
+import { GAME_CONFIG, TIME_LIMIT_MS } from './game-config';
+import {
+  Attempt,
+  AttemptStatus,
+  Difficulty,
+  emptyProgress,
+  HiddenQuestion,
+  Progress,
+  Question,
+  Topic,
+} from './model';
+import { PROGRESS_STORE } from './progress-store';
+import { QUESTION_BANK } from './question-bank';
+
+export interface TodaySummary {
+  date: string;
+  status: AttemptStatus | 'notStarted';
+  answeredCount: number;
+  questionCount: number;
+  score: number;
+  correctCount: number;
+  maxScore: number;
+}
+
+export interface QuestionView {
+  date: string;
+  slotIndex: number;
+  questionCount: number;
+  topicId: number;
+  difficulty: Difficulty;
+  prompt: string;
+  options: string[];
+  timeLimitMs: number;
+  remainingMs: number;
+}
+
+export type NextQuestion = { kind: 'question'; question: QuestionView } | { kind: 'notStarted' } | { kind: 'finished' };
+
+export interface AnswerResult {
+  isCorrect: boolean;
+  timedOut: boolean;
+  chosenOptionIndex: number | null;
+  correctOptionIndex: number;
+  points: number;
+  explanation: string;
+  score: number;
+  attemptFinished: boolean;
+}
+
+export interface ResultSlot {
+  slotIndex: number;
+  topicId: number;
+  difficulty: Difficulty;
+  prompt: string;
+  correctAnswer: string;
+  answered: boolean;
+  isCorrect: boolean;
+  timedOut: boolean;
+  elapsedMs: number | null;
+  points: number;
+}
+
+export interface DailyResult {
+  date: string;
+  status: AttemptStatus;
+  score: number;
+  maxScore: number;
+  correctCount: number;
+  questionCount: number;
+  totalElapsedMs: number;
+  slots: ResultSlot[];
+}
+
+/**
+ * The game on the phone: holds the bundled questions and the saved progress, applies the rules in
+ * `daily-engine.ts` and saves every change.
+ */
+@Injectable({ providedIn: 'root' })
+export class GameService {
+  private readonly loadQuestions = inject(QUESTION_BANK);
+  private readonly store = inject(PROGRESS_STORE);
+
+  private questions: Question[] = [];
+  private progress: Progress = emptyProgress();
+  private loading: Promise<void> | null = null;
+
+  readonly topics = signal<readonly Topic[]>([]);
+  readonly interests = signal<readonly number[]>([]);
+  readonly hidden = signal<readonly HiddenQuestion[]>([]);
+  readonly attribution = signal('');
+
+  /** Loads the questions and progress once. A failed load can be retried. */
+  ready(): Promise<void> {
+    this.loading ??= this.load().catch((error: unknown) => {
+      this.loading = null;
+      throw error;
+    });
+    return this.loading;
+  }
+
+  topic(id: number): Topic | undefined {
+    return this.topics().find((t) => t.id === id);
+  }
+
+  async saveInterests(topicIds: readonly number[]): Promise<void> {
+    await this.ready();
+    this.progress.interests = [...topicIds].sort((a, b) => a - b);
+    this.interests.set(this.progress.interests);
+    await this.save();
+  }
+
+  async today(): Promise<TodaySummary> {
+    await this.ready();
+    const date = localDate();
+    const attempt = await this.current(date);
+    return {
+      date,
+      status: attempt?.status ?? 'notStarted',
+      answeredCount: attempt?.slots.filter((s) => s.answer !== null).length ?? 0,
+      questionCount: GAME_CONFIG.daily.slots.length,
+      score: attempt ? score(attempt) : 0,
+      correctCount: attempt ? correctCount(attempt) : 0,
+      maxScore: maxScore(),
+    };
+  }
+
+  /** Composes today's challenge, unless it already exists (PRD FR-D2, FR-D3). */
+  async start(): Promise<void> {
+    await this.ready();
+    const date = localDate();
+    if (!this.progress.attempts[date]) {
+      this.progress.attempts[date] = composeDaily(this.questions, this.progress, date, Math.random);
+      await this.save();
+    }
+  }
+
+  /** The question to show now. Showing it for the first time starts its timer (PRD FR-D5). */
+  async nextQuestion(): Promise<NextQuestion> {
+    await this.ready();
+    const date = localDate();
+    const attempt = await this.current(date);
+    if (!attempt) {
+      return { kind: 'notStarted' };
+    }
+    if (attempt.status !== 'inProgress') {
+      return { kind: 'finished' };
+    }
+
+    const slotIndex = currentSlotIndex(attempt);
+    const slot = attempt.slots[slotIndex];
+    const now = Date.now();
+    if (slot.shownAt === null) {
+      slot.shownAt = now;
+      this.progress.seen[slot.questionId] = date;
+      await this.save();
+    }
+
+    return {
+      kind: 'question',
+      question: {
+        date,
+        slotIndex,
+        questionCount: attempt.slots.length,
+        topicId: slot.topicId,
+        difficulty: slot.difficulty,
+        prompt: slot.prompt,
+        options: slot.options,
+        timeLimitMs: TIME_LIMIT_MS,
+        remainingMs: Math.max(0, TIME_LIMIT_MS - (now - slot.shownAt)),
+      },
+    };
+  }
+
+  /** Answers a question that is on screen; `choice` null means time ran out. */
+  async answer(date: string, slotIndex: number, choice: number | null): Promise<AnswerResult> {
+    await this.ready();
+    const attempt = this.progress.attempts[date];
+    if (!attempt) {
+      throw new Error('There is no challenge on this date.');
+    }
+    if (recordAnswer(attempt, slotIndex, choice, Date.now())) {
+      await this.save();
+    }
+
+    const slot = attempt.slots[slotIndex];
+    if (!slot.answer) {
+      throw new Error('This question is not open.');
+    }
+    return {
+      isCorrect: slot.answer.isCorrect,
+      timedOut: slot.answer.timedOut,
+      chosenOptionIndex: slot.answer.choice,
+      correctOptionIndex: slot.correct,
+      points: slot.answer.points,
+      explanation: slot.explanation,
+      score: score(attempt),
+      attemptFinished: attempt.status !== 'inProgress',
+    };
+  }
+
+  /** The results for a date, or null when it wasn't played or is still going (PRD FR-D8). */
+  async result(date: string): Promise<DailyResult | null> {
+    await this.ready();
+    await this.current(localDate());
+    const attempt = this.progress.attempts[date];
+    if (!attempt || attempt.status === 'inProgress') {
+      return null;
+    }
+
+    return {
+      date,
+      status: attempt.status,
+      score: score(attempt),
+      maxScore: maxScore(),
+      correctCount: correctCount(attempt),
+      questionCount: attempt.slots.length,
+      totalElapsedMs: attempt.slots.reduce((sum, s) => sum + (s.answer?.elapsedMs ?? 0), 0),
+      slots: attempt.slots.map((s, slotIndex) => ({
+        slotIndex,
+        topicId: s.topicId,
+        difficulty: s.difficulty,
+        prompt: s.prompt,
+        correctAnswer: s.options[s.correct],
+        answered: s.answer !== null,
+        isCorrect: s.answer?.isCorrect ?? false,
+        timedOut: s.answer?.timedOut ?? false,
+        elapsedMs: s.answer?.elapsedMs ?? null,
+        points: s.answer?.points ?? 0,
+      })),
+    };
+  }
+
+  /** "This question is wrong": it never comes back (PRD FR-R1). */
+  async hide(date: string, slotIndex: number): Promise<void> {
+    await this.ready();
+    const slot = this.progress.attempts[date]?.slots[slotIndex];
+    if (!slot || this.progress.hidden.some((h) => h.id === slot.questionId)) {
+      return;
+    }
+    this.progress.hidden = [
+      ...this.progress.hidden,
+      { id: slot.questionId, prompt: slot.prompt, answer: slot.options[slot.correct] },
+    ];
+    this.hidden.set(this.progress.hidden);
+    await this.save();
+  }
+
+  /** Today's attempt, after closing earlier days and any question whose time ran out. */
+  private async current(date: string): Promise<Attempt | undefined> {
+    const closed = closeStale(this.progress, date);
+    const attempt = this.progress.attempts[date];
+    const expired = attempt ? expireOverdue(attempt, Date.now()) : false;
+    if (closed || expired) {
+      await this.save();
+    }
+    return attempt;
+  }
+
+  private async load(): Promise<void> {
+    const [bank, saved] = await Promise.all([this.loadQuestions(), this.store.load()]);
+    this.questions = bank.questions;
+    this.progress = await this.read(saved);
+    this.topics.set(bank.topics);
+    this.attribution.set(bank.attribution);
+    this.interests.set(this.progress.interests);
+    this.hidden.set(this.progress.hidden);
+  }
+
+  private async read(saved: string | null): Promise<Progress> {
+    if (saved === null) {
+      return emptyProgress();
+    }
+    try {
+      const progress = JSON.parse(saved) as Progress;
+      if (progress.version === 1) {
+        return { ...emptyProgress(), ...progress };
+      }
+    } catch {
+      // Not JSON: handled below.
+    }
+    await this.store.setAside(saved);
+    return emptyProgress();
+  }
+
+  private save(): Promise<void> {
+    return this.store.save(JSON.stringify(this.progress));
+  }
+}
