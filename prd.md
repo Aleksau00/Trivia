@@ -54,7 +54,7 @@ Removed: there is one player.
 - Google Play (or any store) publishing
 - Anti-cheat measures
 - Analytics or crash reporting
-- iOS, web release, tablet layouts, languages other than English
+- iOS, web release, tablet layouts, languages other than English and Serbian
 - Type-in answers, user-submitted questions
 
 ---
@@ -76,6 +76,7 @@ Because the player is also the curator, **reviewing a question spoils it**. Noth
 | **M2 — Habit loop** | Streaks, XP and levels, practice with mistake review, reminders |
 | **M3 — Progress** | Stats, topic mastery, achievements, share card |
 | **M4 — Polish** | Look and feel, accessibility, progress backup |
+| **M5 — Serbian** | The app and its questions in Serbian as well as English |
 
 ### 4.2 Feature scope
 | Area | Planned | Not planned |
@@ -88,6 +89,7 @@ Because the player is also the curator, **reviewing a question spoils it**. Noth
 | Sharing | Spoiler-free text card (M3) | Leaderboards, versus |
 | Notifications | Local daily reminder and streak-at-risk nudge (M2) | Server push |
 | Content | Open Trivia DB import, explanations drafted by Claude, optional review, export into the app | Scheduling, player reports |
+| Languages | English and Serbian in Latin script (M5) | Serbian Cyrillic (could be added later), other languages |
 
 ---
 
@@ -319,6 +321,13 @@ Fun and colourful: rounded cards, bold type, one accent color per topic, light a
 - Right and wrong are never shown by color alone; icons and text accompany them.
 - Reduced-motion and extended-time options (M4).
 
+### 12.6 Languages (M5)
+- **FR-L1** The app is available in English and Serbian (Latin script). It starts in Serbian if the phone is set to Serbian, otherwise in English, and Profile has a language switch.
+- **FR-L2** All app text follows the chosen language: screens, accessibility labels, Hoot's phrases, topic names, dates and notifications. Serbian plurals use all three forms (1 pitanje, 2 pitanja, 5 pitanja).
+- **FR-L3** Questions, answers and explanations are translated by Claude in Claude Code, at no extra cost, and ship inside the app.
+- **FR-L4** A question that doesn't survive translation (English spelling, wordplay, abbreviations) is left out of the Serbian set. A question not yet translated is not asked in Serbian.
+- **FR-L5** Switching language keeps all progress. Past results stay in the language they were played in.
+
 ---
 
 ## 13. Technical architecture
@@ -423,7 +432,8 @@ Focused developer-days with AI assistance.
 | M2 Habit loop | Streaks and freezes; XP and levels; practice and mistake review; reminders | 6–9 |
 | M3 Progress | Stats and mastery; achievements; share card | 6–9 |
 | M4 Polish | Theme, animations, sounds, haptics, owl mascot, icon and splash; extended time and reduced motion; progress backup | 4–7 |
-| **Total remaining** | | **21–32** |
+| M5 Serbian | App text and language switch; translating the questions; checking | 3–5 |
+| **Total remaining** | | **24–37** |
 
 ### 17.2 Milestones
 | Milestone | Exit criteria | Status |
@@ -434,6 +444,7 @@ Focused developer-days with AI assistance.
 | M2 Habit loop | Streaks, XP, practice with mistake review and reminders work offline | Practice, mistake review and the daily reminder (FR-N1, N2, N4, N5) built early, at the owner's request |
 | M3 Progress | Stats, mastery, achievements and share card | |
 | M4 Polish | Accessibility options; a progress backup can be saved and restored; no known bugs after a week of daily use | |
+| M5 Serbian | Every screen and a full daily with explanations work in Serbian; switching language keeps progress | |
 
 ### 17.3 Cut-line
 If it's more than wanted, stop after any milestone: each leaves a working app.
@@ -483,6 +494,7 @@ None required (§11.4).
 | P3 | Distribution | An APK file, not Google Play |
 | P4 | Dropped | Server, accounts, leaderboards, versus, ads, battle pass (ADR 0004) |
 | P5 | Explanations | Drafted in Claude Code on the owner's subscription |
+| P6 | Languages | English and Serbian (ADR 0008) |
 
 ## Appendix B — Tunable defaults (`game-config.ts`)
 | Key | Default |
