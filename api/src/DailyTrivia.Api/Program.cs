@@ -4,9 +4,6 @@ using System.Text.Json.Serialization;
 using DailyTrivia.Api.Auth;
 using DailyTrivia.Api.Common;
 using DailyTrivia.Api.Features.Admin;
-using DailyTrivia.Api.Features.Auth;
-using DailyTrivia.Api.Features.Daily;
-using DailyTrivia.Api.Features.Profile;
 using DailyTrivia.Api.Features.Topics;
 using DailyTrivia.Infrastructure;
 using DailyTrivia.Infrastructure.Persistence;
@@ -20,11 +17,8 @@ var connectionString = builder.Configuration.GetConnectionString("DailyTrivia")
 
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddProblemDetails();
-builder.Services.AddMemoryCache();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddPlayerAuth(builder.Configuration);
-builder.Services.AddScoped<GameSettingsProvider>();
-builder.Services.AddScoped<DailyComposition>();
+builder.Services.AddAdminAuth(builder.Configuration);
 
 // At most 5 admin sign-in attempts per minute from one address.
 builder.Services.AddRateLimiter(options =>
@@ -72,7 +66,7 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.MigrateAsync();
 
-        // Until the Open Trivia DB importer exists, Development gets a small playable question set.
+        // A fresh development database gets a small sample question set.
         if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Content:SeedDevQuestions"))
         {
             var added = await DevQuestionSeeder.SeedAsync(db, TimeProvider.System.GetUtcNow());
@@ -108,10 +102,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapHealthChecks("/health");
-app.MapAuthEndpoints();
-app.MapProfileEndpoints();
 app.MapTopicEndpoints();
-app.MapDailyEndpoints();
 app.MapAdminAuthEndpoints();
 app.MapAdminQuestionEndpoints();
 

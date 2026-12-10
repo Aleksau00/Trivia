@@ -13,7 +13,7 @@ public static class AuthServiceCollectionExtensions
     private static readonly Lazy<string> DevelopmentSigningKey =
         new(() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
 
-    public static IServiceCollection AddPlayerAuth(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddAdminAuth(this IServiceCollection services, IConfiguration configuration)
     {
         var authOptions = services.AddOptions<AuthOptions>()
             .Bind(configuration.GetSection(AuthOptions.SectionName))
@@ -23,8 +23,8 @@ public static class AuthServiceCollectionExtensions
                 {
                     options.SigningKey = DevelopmentSigningKey.Value;
                     loggers.CreateLogger("DailyTrivia.Api.Auth").LogWarning(
-                        "Auth:SigningKey is not set, so a temporary key is used. Access tokens stop working when the API restarts; "
-                        + "the app recovers by refreshing. Set a key with 'dotnet user-secrets set Auth:SigningKey <base64>'.");
+                        "Auth:SigningKey is not set, so a temporary key is used and you'll need to sign in again after the API "
+                        + "restarts. Set a key with 'dotnet user-secrets set Auth:SigningKey <base64>'.");
                 }
             })
             .Validate(options => options.HasValidSigningKey(), "Auth:SigningKey must be a base64 string of at least 32 bytes.");

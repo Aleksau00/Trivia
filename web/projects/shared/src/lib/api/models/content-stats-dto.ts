@@ -4,7 +4,6 @@
 import { TopicContentStatsDto } from '../models/topic-content-stats-dto';
 export interface ContentStatsDto {
   approvedTotal: number;
-  bufferAlertDays: number;
   topics: Array<TopicContentStatsDto>;
   unassigned: number;
 }

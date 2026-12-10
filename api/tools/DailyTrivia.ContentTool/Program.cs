@@ -1,5 +1,6 @@
 using System.Globalization;
 using Anthropic;
+using DailyTrivia.Domain.Content;
 using DailyTrivia.Domain.Topics;
 using DailyTrivia.Infrastructure;
 using DailyTrivia.Infrastructure.ContentPipeline;
@@ -21,12 +22,22 @@ internal static class Program
           dotnet run --project api/tools/DailyTrivia.ContentTool -- <command> [options]
 
         Commands:
-          import-opentdb    Import Open Trivia DB questions as drafts for review in the admin app.
+          export            Write the questions that ship in the phone app to
+                            web/projects/mobile/public/content/questions.json. Commit that file.
+
+          draft-export      Write questions without an explanation to drafts/ for Claude Code to answer.
+                            Uses your Claude subscription; the paid API is never called.
+            --limit N         Most questions in the file (default 50, at most 200).
+            --topic A,B       Only these topics (as for 'enrich').
+
+          draft-import FILE Apply the answers Claude Code wrote, with the same checks as 'enrich' results.
+
+          import-opentdb    Import Open Trivia DB questions as drafts.
             --per-category N  Most questions to take from each source category (default 50).
             --similarity X    Near-duplicate threshold, 0-1 (default 0.8).
             --category A,B    Only these Open Trivia DB categories, e.g. "Mythology,Politics" (default: all).
             --dry-run         Fetch and check, but save nothing.
-            General Knowledge questions arrive without a topic; 'enrich' lets Claude choose one.
+            General Knowledge questions arrive without a topic; drafting lets Claude choose one.
 
           enrich            Send questions without an explanation to Claude as one batch (half price; costs money).
                             Claude drafts the explanation and checks the answer, difficulty, topic and options.
@@ -63,7 +74,7 @@ internal static class Program
 
         var command = args[0];
         var rest = args[1..];
-        if (command is not ("import-opentdb" or "enrich" or "collect"))
+        if (command is not ("export" or "draft-export" or "draft-import" or "import-opentdb" or "enrich" or "collect"))
         {
             await Console.Error.WriteLineAsync($"Unknown command '{command}'.\n\n{Usage}");
             return 2;
@@ -80,6 +91,9 @@ internal static class Program
         {
             return command switch
             {
+                "export" => await ExportAsync(rest, cancel.Token),
+                "draft-export" => await DraftExportAsync(rest, cancel.Token),
+                "draft-import" => await DraftImportAsync(rest, cancel.Token),
                 "import-opentdb" => await ImportAsync(rest, cancel.Token),
                 "enrich" => await EnrichAsync(rest, cancel.Token),
                 _ => await CollectAsync(rest, cancel.Token),
@@ -90,6 +104,166 @@ internal static class Program
             await Console.Error.WriteLineAsync("Stopped.");
             return 130;
         }
+    }
+
+    private static async Task<int> ExportAsync(string[] args, CancellationToken ct)
+    {
+        if (args.Length > 0)
+        {
+            await Console.Error.WriteLineAsync($"Unknown or invalid option '{args[0]}'.\n\n{Usage}");
+            return 2;
+        }
+
+        if (await RepositoryRootAsync() is not { } root)
+        {
+            return 1;
+        }
+
+        using var host = BuildHost(services => services.AddScoped<QuestionExporter>());
+        if (host is null)
+        {
+            return 1;
+        }
+
+        await using var scope = host.Services.CreateAsyncScope();
+        if (!await IsMigratedAsync(scope))
+        {
+            return 1;
+        }
+
+        var bank = await scope.ServiceProvider.GetRequiredService<QuestionExporter>().BuildAsync(ct);
+        if (bank.Questions.Count == 0)
+        {
+            await Console.Error.WriteLineAsync("No question is ready to ship, so the file was left as it was.");
+            return 1;
+        }
+
+        var path = Path.Combine(root, "web", "projects", "mobile", "public", "content", "questions.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await File.WriteAllTextAsync(path, QuestionExporter.Serialize(bank), ct);
+
+        Console.WriteLine($"{"Topic",-20} {"easy",6} {"medium",6} {"hard",6}");
+        foreach (var topic in bank.Topics)
+        {
+            var counts = bank.Questions.Where(q => q.TopicId == topic.Id).ToLookup(q => q.Difficulty);
+            Console.WriteLine($"{topic.Name,-20} {counts[Difficulty.Easy].Count(),6} {counts[Difficulty.Medium].Count(),6} {counts[Difficulty.Hard].Count(),6}");
+        }
+
+        var explained = bank.Questions.Count(q => q.Explanation.Length > 0);
+        Console.WriteLine($"Exported {bank.Questions.Count} questions, {explained} with an explanation, to {path}");
+        Console.WriteLine("Commit the file; the next app build includes it.");
+        return 0;
+    }
+
+    private static async Task<int> DraftExportAsync(string[] args, CancellationToken ct)
+    {
+        if (!TryParseDraftOptions(args, out var options, out var error))
+        {
+            await Console.Error.WriteLineAsync($"{error}\n\n{Usage}");
+            return 2;
+        }
+
+        if (await RepositoryRootAsync() is not { } root)
+        {
+            return 1;
+        }
+
+        using var host = BuildHost(AddDrafting);
+        if (host is null)
+        {
+            return 1;
+        }
+
+        await using var scope = host.Services.CreateAsyncScope();
+        if (!await IsMigratedAsync(scope))
+        {
+            return 1;
+        }
+
+        var questions = await scope.ServiceProvider.GetRequiredService<QuestionEnricher>().PickForDraftingAsync(options, ct);
+        if (questions.Count == 0)
+        {
+            Console.WriteLine("No questions need drafting: every one has an explanation or has been checked.");
+            return 0;
+        }
+
+        var name = "batch-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+        var folder = Path.Combine(root, "drafts");
+        Directory.CreateDirectory(folder);
+        var answers = $"drafts/{name}.answers.json";
+        await File.WriteAllTextAsync(Path.Combine(folder, $"{name}.md"), DraftFile.Questions(questions, answers), ct);
+
+        Console.WriteLine($"Wrote {questions.Count} questions to drafts/{name}.md");
+        Console.WriteLine($"Ask Claude Code to answer them into {answers}, then run 'draft-import {answers}'.");
+        return 0;
+    }
+
+    private static async Task<int> DraftImportAsync(string[] args, CancellationToken ct)
+    {
+        if (args is not [var file])
+        {
+            await Console.Error.WriteLineAsync($"Give the answers file to import.\n\n{Usage}");
+            return 2;
+        }
+
+        IReadOnlyDictionary<int, string> answers;
+        try
+        {
+            answers = DraftFile.ReadAnswers(await File.ReadAllTextAsync(file, ct));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException)
+        {
+            await Console.Error.WriteLineAsync($"Couldn't read '{file}': {ex.Message}");
+            return 1;
+        }
+
+        using var host = BuildHost(AddDrafting);
+        if (host is null)
+        {
+            return 1;
+        }
+
+        await using var scope = host.Services.CreateAsyncScope();
+        if (!await IsMigratedAsync(scope))
+        {
+            return 1;
+        }
+
+        var report = await scope.ServiceProvider.GetRequiredService<QuestionEnricher>().ApplyDraftsAsync(answers, ct);
+        Console.WriteLine($"Applied {report.Enriched} of {answers.Count} answers.");
+        if (report.Disagreements > 0)
+        {
+            Console.WriteLine($"  Claude doubts the marked answer on {report.Disagreements}; those stay out of the app unless you approve them.");
+        }
+
+        if (report.Rejected > 0)
+        {
+            Console.WriteLine($"  {report.Rejected} were invalid (see the warnings above) and can be drafted again.");
+        }
+
+        var skipped = answers.Count - report.Enriched - report.Rejected;
+        if (skipped > 0)
+        {
+            Console.WriteLine($"  {skipped} skipped: no such question, or it was already checked or decided.");
+        }
+
+        Console.WriteLine("Next: run 'export' to put them in the app.");
+        return 0;
+    }
+
+    /// <summary>The nearest folder, from here upwards, that holds the web workspace.</summary>
+    private static async Task<string?> RepositoryRootAsync()
+    {
+        for (var folder = new DirectoryInfo(Environment.CurrentDirectory); folder is not null; folder = folder.Parent)
+        {
+            if (File.Exists(Path.Combine(folder.FullName, "web", "angular.json")))
+            {
+                return folder.FullName;
+            }
+        }
+
+        await Console.Error.WriteLineAsync("Run this from inside the repository.");
+        return null;
     }
 
     private static async Task<int> ImportAsync(string[] args, CancellationToken ct)
@@ -273,6 +447,12 @@ internal static class Program
         services.AddScoped<QuestionEnricher>();
     }
 
+    private static void AddDrafting(IServiceCollection services)
+    {
+        services.AddSingleton<IEnrichmentBatchClient, NoApiClient>();
+        services.AddScoped<QuestionEnricher>();
+    }
+
     private static IHost? BuildHost(Action<IServiceCollection> configure)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
@@ -341,7 +521,7 @@ internal static class Program
 
         if (!options.DryRun && report.Imported > 0)
         {
-            Console.WriteLine("Next: run 'enrich' to draft explanations with Claude, then approve them in the admin app's review queue.");
+            Console.WriteLine("Next: run 'export' to put them in the app. 'draft-export' adds explanations.");
         }
     }
 
@@ -408,6 +588,34 @@ internal static class Program
 
     private static List<string> SplitList(string value) =>
         [.. value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+
+    private static bool TryParseDraftOptions(string[] args, out EnrichmentSubmitOptions options, out string error)
+    {
+        options = new EnrichmentSubmitOptions();
+        error = string.Empty;
+        for (var i = 0; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--limit" when i + 1 < args.Length
+                    && int.TryParse(args[i + 1], CultureInfo.InvariantCulture, out var limit) && limit > 0 && limit <= EnrichmentSubmitOptions.MaxLimit:
+                    options = options with { Limit = limit };
+                    i++;
+                    break;
+                case "--topic" when i + 1 < args.Length
+                    && SplitList(args[i + 1].ToLowerInvariant()) is { Count: > 0 } topics
+                    && topics.All(EnrichmentSubmitOptions.IsKnownTopic):
+                    options = options with { Topics = topics };
+                    i++;
+                    break;
+                default:
+                    error = $"Unknown or invalid option '{args[i]}'.";
+                    return false;
+            }
+        }
+
+        return true;
+    }
 
     private static bool TryParseEnrichOptions(
         string[] args, out EnrichmentSubmitOptions options, out bool assumeYes, out bool now, out string error)

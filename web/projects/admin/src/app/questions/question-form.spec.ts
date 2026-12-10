@@ -18,8 +18,6 @@ const question: AdminQuestionDto = {
     { id: 3, text: 'Volga', isCorrect: false },
     { id: 4, text: 'Elbe', isCorrect: false },
   ],
-  scheduledFor: null,
-  timesServed: 0,
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
   aiReview: null,

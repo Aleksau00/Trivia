@@ -74,8 +74,14 @@
             Not quite
           }
         </h2>
-        <p class="explanation">{{ r.explanation }}</p>
+        @if (r.explanation) {
+          <p class="explanation">{{ r.explanation }}</p>
+        }
         <p class="score">Score so far: {{ r.score }}</p>
+        <ion-button class="flag" fill="clear" size="small" color="medium" [disabled]="flagged()" (click)="flag()">
+          <ion-icon slot="start" name="flag-outline" aria-hidden="true" />
+          {{ flagged() ? 'You won’t get this one again' : 'This question is wrong' }}
+        </ion-button>
       </section>
     }
   }

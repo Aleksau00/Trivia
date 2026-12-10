@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -52,13 +53,20 @@ jobs:
       - run: npm run build:mobile
       - run: npm run build:admin
 
+  # Builds the APK. On main, with the signing key in the repository's secrets, it also publishes a release
+  # to download onto the phone (PRD §15). Otherwise it keeps an unsigned-for-release debug build as an artifact.
   android:
-    name: Android (debug APK)
+    name: Android APK
     runs-on: ubuntu-latest
-    needs: web
+    needs: [api, web]
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: web
+    env:
+      PUBLISH: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -73,11 +81,34 @@ jobs:
       - run: npm ci
       - run: npm run android:sync
       - name: Build debug APK
+        if: env.PUBLISH != 'true'
         working-directory: web/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
+        if: env.PUBLISH != 'true'
         with:
           name: daily-trivia-debug-apk
           path: web/android/app/build/outputs/apk/debug/*.apk
+      - name: Build the signed APK
+        if: env.PUBLISH == 'true'
+        working-directory: web/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/daily-trivia.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$ANDROID_KEYSTORE_PATH"
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/daily-trivia-1.$VERSION_CODE.apk"
+      - name: Publish the release
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "v1.$VERSION_CODE" "$RUNNER_TEMP/daily-trivia-1.$VERSION_CODE.apk"
+          --target "$GITHUB_SHA"
+          --title "Daily Trivia 1.$VERSION_CODE"
+          --notes "Open this page on your phone, download the .apk file and open it. It installs over the previous version and keeps your progress."

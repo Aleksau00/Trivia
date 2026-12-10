@@ -21,20 +21,18 @@ public class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var response = await client.PostAsJsonAsync(
             "/api/admin/auth/login", new AdminLoginRequest(ApiFactory.AdminEmail, "wrong"), Ct);
 
-        await TestPlayer.AssertProblemAsync(response, HttpStatusCode.Unauthorized, "invalid_credentials");
+        await TestHttp.AssertProblemAsync(response, HttpStatusCode.Unauthorized, "invalid_credentials");
     }
 
     [Fact]
-    public async Task Admin_endpoints_need_the_admin_role_and_admin_tokens_are_not_players()
+    public async Task Admin_endpoints_need_a_signed_in_admin()
     {
         factory.SkipIfUnavailable();
         using var anonymous = factory.CreateClient();
-        using var player = await TestPlayer.CreateAsync(factory);
         using var admin = await AdminClientAsync();
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync("/api/admin/stats", Ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await player.GetAsync("/api/admin/stats")).StatusCode);
-        await TestPlayer.AssertProblemAsync(await admin.GetAsync("/api/me", Ct), HttpStatusCode.Unauthorized, "unknown_user");
+        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/admin/stats", Ct)).StatusCode);
     }
 
     [Fact]
@@ -44,30 +42,30 @@ public class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var admin = await AdminClientAsync();
 
         var invalid = Request(options: [new("A", true), new("B", false), new("C", false)]);
-        await TestPlayer.AssertProblemAsync(
-            await admin.PostAsJsonAsync("/api/admin/questions", invalid, TestPlayer.Json, Ct), HttpStatusCode.BadRequest);
+        await TestHttp.AssertProblemAsync(
+            await admin.PostAsJsonAsync("/api/admin/questions", invalid, TestHttp.Json, Ct), HttpStatusCode.BadRequest);
 
-        var created = await admin.PostAsJsonAsync("/api/admin/questions", Request(explanation: ""), TestPlayer.Json, Ct);
+        var created = await admin.PostAsJsonAsync("/api/admin/questions", Request(explanation: ""), TestHttp.Json, Ct);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var draft = (await created.Content.ReadFromJsonAsync<AdminQuestionDto>(TestPlayer.Json, Ct))!;
+        var draft = (await created.Content.ReadFromJsonAsync<AdminQuestionDto>(TestHttp.Json, Ct))!;
         Assert.Equal(QuestionStatus.Draft, draft.Status);
         Assert.Equal(ContentOrigin.Manual, draft.Origin);
 
         // Approval needs an explanation (PRD §11.1).
         var approve = new ChangeStatusRequest(QuestionStatus.Approved);
-        await TestPlayer.AssertProblemAsync(
-            await admin.PostAsJsonAsync($"/api/admin/questions/{draft.Id}/status", approve, TestPlayer.Json, Ct),
+        await TestHttp.AssertProblemAsync(
+            await admin.PostAsJsonAsync($"/api/admin/questions/{draft.Id}/status", approve, TestHttp.Json, Ct),
             HttpStatusCode.BadRequest);
 
-        var edited = await TestPlayer.ReadOkAsync<AdminQuestionDto>(
-            await admin.PutAsJsonAsync($"/api/admin/questions/{draft.Id}", Request(), TestPlayer.Json, Ct));
+        var edited = await TestHttp.ReadOkAsync<AdminQuestionDto>(
+            await admin.PutAsJsonAsync($"/api/admin/questions/{draft.Id}", Request(), TestHttp.Json, Ct));
         Assert.Equal(draft.Options.Select(o => o.Id), edited.Options.Select(o => o.Id));
 
-        var approved = await TestPlayer.ReadOkAsync<AdminQuestionDto>(
-            await admin.PostAsJsonAsync($"/api/admin/questions/{draft.Id}/status", approve, TestPlayer.Json, Ct));
+        var approved = await TestHttp.ReadOkAsync<AdminQuestionDto>(
+            await admin.PostAsJsonAsync($"/api/admin/questions/{draft.Id}/status", approve, TestHttp.Json, Ct));
         Assert.Equal(QuestionStatus.Approved, approved.Status);
 
-        var page = await TestPlayer.ReadOkAsync<QuestionPageDto>(
+        var page = await TestHttp.ReadOkAsync<QuestionPageDto>(
             await admin.GetAsync("/api/admin/questions?status=approved&search=zebra%20stripes&topicId=7", Ct));
         Assert.Equal(draft.Id, Assert.Single(page.Items).Id);
     }
@@ -79,11 +77,11 @@ public class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var admin = await AdminClientAsync();
         foreach (var prompt in new[] { "Queue question one?", "Queue question two?" })
         {
-            var response = await admin.PostAsJsonAsync("/api/admin/questions", Request(prompt: prompt), TestPlayer.Json, Ct);
+            var response = await admin.PostAsJsonAsync("/api/admin/questions", Request(prompt: prompt), TestHttp.Json, Ct);
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         }
 
-        var page = await TestPlayer.ReadOkAsync<QuestionPageDto>(
+        var page = await TestHttp.ReadOkAsync<QuestionPageDto>(
             await admin.GetAsync("/api/admin/questions?status=draft&status=inReview&sort=oldest&search=queue%20question", Ct));
 
         Assert.Equal(["Queue question one?", "Queue question two?"], page.Items.Select(q => q.Prompt));
@@ -91,47 +89,34 @@ public class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task A_played_question_keeps_its_shape()
+    public async Task A_question_can_change_to_another_type()
     {
         factory.SkipIfUnavailable();
         using var admin = await AdminClientAsync();
-        using var player = await TestPlayer.CreateAsync(factory, "UTC", 8);
-        await player.StartAsync();
-        var question = await player.QuestionAsync();
+        var created = await admin.PostAsJsonAsync(
+            "/api/admin/questions", Request(prompt: "Zebras can sleep standing up."), TestHttp.Json, Ct);
+        var question = (await created.Content.ReadFromJsonAsync<AdminQuestionDto>(TestHttp.Json, Ct))!;
 
-        // Find the delivered question in the bank by its text.
-        var page = await TestPlayer.ReadOkAsync<QuestionPageDto>(
-            await admin.GetAsync($"/api/admin/questions?search={Uri.EscapeDataString(question.Prompt)}", Ct));
-        var played = await TestPlayer.ReadOkAsync<AdminQuestionDto>(
-            await admin.GetAsync($"/api/admin/questions/{Assert.Single(page.Items).Id}", Ct));
-        Assert.NotNull(played.ScheduledFor);
+        var reshaped = Request(prompt: question.Prompt, options: [new("True", true), new("False", false)])
+            with { Type = QuestionType.TrueFalse };
+        var edited = await TestHttp.ReadOkAsync<AdminQuestionDto>(
+            await admin.PutAsJsonAsync($"/api/admin/questions/{question.Id}", reshaped, TestHttp.Json, Ct));
 
-        // Switch it to the other type, which changes the number of options.
-        var reshaped = played.Type == QuestionType.TrueFalse
-            ? new SaveQuestionRequest(
-                played.TopicId, QuestionType.MultipleChoice, played.Difficulty, played.Prompt, played.Explanation, null,
-                [new("One", true), new("Two", false), new("Three", false), new("Four", false)])
-            : new SaveQuestionRequest(
-                played.TopicId, QuestionType.TrueFalse, played.Difficulty, played.Prompt, played.Explanation, null,
-                [new("True", true), new("False", false)]);
-        await TestPlayer.AssertProblemAsync(
-            await admin.PutAsJsonAsync($"/api/admin/questions/{played.Id}", reshaped, TestPlayer.Json, Ct),
-            HttpStatusCode.Conflict,
-            "question_in_use");
+        Assert.Equal(QuestionType.TrueFalse, edited.Type);
+        Assert.Equal(["True", "False"], edited.Options.Select(o => o.Text));
     }
 
     [Fact]
-    public async Task Stats_count_questions_and_days_of_content_per_topic()
+    public async Task Stats_count_questions_per_topic()
     {
         factory.SkipIfUnavailable();
         using var admin = await AdminClientAsync();
 
-        var stats = await TestPlayer.ReadOkAsync<ContentStatsDto>(await admin.GetAsync("/api/admin/stats", Ct));
+        var stats = await TestHttp.ReadOkAsync<ContentStatsDto>(await admin.GetAsync("/api/admin/stats", Ct));
 
         Assert.Equal(8, stats.Topics.Count);
         Assert.True(stats.ApprovedTotal >= 48);
-        Assert.Equal(14, stats.BufferAlertDays);
-        Assert.All(stats.Topics, t => Assert.InRange(t.DaysOfDailyContent, 0, 2)); // the dev seed: 2 per difficulty
+        Assert.All(stats.Topics, t => Assert.True(t.Approved >= 6)); // the dev seed: 2 per difficulty
     }
 
     [Fact]
@@ -141,26 +126,26 @@ public class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var admin = await AdminClientAsync();
         var request = Request(prompt: "How many hearts does an octopus have?") with { TopicId = null };
 
-        var created = await admin.PostAsJsonAsync("/api/admin/questions", request, TestPlayer.Json, Ct);
+        var created = await admin.PostAsJsonAsync("/api/admin/questions", request, TestHttp.Json, Ct);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var draft = (await created.Content.ReadFromJsonAsync<AdminQuestionDto>(TestPlayer.Json, Ct))!;
+        var draft = (await created.Content.ReadFromJsonAsync<AdminQuestionDto>(TestHttp.Json, Ct))!;
         Assert.Null(draft.TopicId);
 
-        var waiting = await admin.GetFromJsonAsync<QuestionPageDto>("/api/admin/questions?unassigned=true", TestPlayer.Json, Ct);
+        var waiting = await admin.GetFromJsonAsync<QuestionPageDto>("/api/admin/questions?unassigned=true", TestHttp.Json, Ct);
         Assert.Contains(waiting!.Items, q => q.Id == draft.Id);
         Assert.All(waiting.Items, q => Assert.Null(q.TopicId));
-        var stats = await admin.GetFromJsonAsync<ContentStatsDto>("/api/admin/stats", TestPlayer.Json, Ct);
+        var stats = await admin.GetFromJsonAsync<ContentStatsDto>("/api/admin/stats", TestHttp.Json, Ct);
         Assert.True(stats!.Unassigned >= 1);
 
         var approve = new ChangeStatusRequest(QuestionStatus.Approved);
-        await TestPlayer.AssertProblemAsync(
-            await admin.PostAsJsonAsync($"/api/admin/questions/{draft.Id}/status", approve, TestPlayer.Json, Ct),
+        await TestHttp.AssertProblemAsync(
+            await admin.PostAsJsonAsync($"/api/admin/questions/{draft.Id}/status", approve, TestHttp.Json, Ct),
             HttpStatusCode.BadRequest);
 
         Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync(
-            $"/api/admin/questions/{draft.Id}", request with { TopicId = 7 }, TestPlayer.Json, Ct)).StatusCode);
+            $"/api/admin/questions/{draft.Id}", request with { TopicId = 7 }, TestHttp.Json, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await admin.PostAsJsonAsync(
-            $"/api/admin/questions/{draft.Id}/status", approve, TestPlayer.Json, Ct)).StatusCode);
+            $"/api/admin/questions/{draft.Id}/status", approve, TestHttp.Json, Ct)).StatusCode);
     }
 
     private async Task<HttpClient> AdminClientAsync()

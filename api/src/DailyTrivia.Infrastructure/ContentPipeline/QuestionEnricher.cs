@@ -53,6 +53,8 @@ public sealed record EnrichmentCollectReport(
 /// Batches API; <see cref="CollectAsync"/> applies finished batches: the drafted explanation plus Claude's notes, and moves
 /// drafts to "in review". <see cref="RunNowAsync"/> does both at once without the batch queue, at the standard price
 /// (ADR 0002). Failed items are left as they were, so the next run picks them up again.
+/// <see cref="PickForDraftingAsync"/> and <see cref="ApplyDraftsAsync"/> do the same work with answers written in
+/// Claude Code, which costs nothing extra (ADR 0004).
 /// </summary>
 public sealed partial class QuestionEnricher(
     AppDbContext db,
@@ -62,6 +64,9 @@ public sealed partial class QuestionEnricher(
 {
     private const string CustomIdPrefix = "q-";
     private const string InstantRunPrefix = "now-";
+
+    /// <summary>The model name recorded on notes written in Claude Code.</summary>
+    public const string ClaudeCodeModel = "claude-code";
 
     /// <summary>Requests in flight at once in instant mode: quick, but gentle on a new account's per-minute limits.</summary>
     private const int InstantParallelism = 4;
@@ -184,6 +189,33 @@ public sealed partial class QuestionEnricher(
         LogRanNow(logger, batch.ProviderBatchId, tally.Enriched, requests.Count);
         var progressNow = new BatchProgress(true, 0, tally.Enriched, tally.Failed, 0, requests.Count - answered);
         return new EnrichmentSubmitReport(selected.Count, batch.ProviderBatchId, null, estimate, false, tally.Report(batch.ProviderBatchId, progressNow));
+    }
+
+    /// <summary>Picks the questions to draft in Claude Code, the same way as for a batch.</summary>
+    public async Task<IReadOnlyList<Question>> PickForDraftingAsync(EnrichmentSubmitOptions options, CancellationToken ct) =>
+        await SelectAsync(options, ct);
+
+    /// <summary>Applies answers written in Claude Code, with the same checks as the API's answers.</summary>
+    /// <param name="answers">Each answer's JSON, keyed by question id.</param>
+    public async Task<EnrichmentCollectReport> ApplyDraftsAsync(IReadOnlyDictionary<int, string> answers, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(answers);
+        var ids = answers.Keys.ToList();
+        var questions = await db.Questions
+            .Include(q => q.Options)
+            .Where(q => ids.Contains(q.Id))
+            .ToDictionaryAsync(q => q.Id, ct);
+
+        var now = time.GetUtcNow();
+        var tally = new Tally();
+        foreach (var (id, json) in answers)
+        {
+            var customId = CustomIdPrefix + id.ToString(CultureInfo.InvariantCulture);
+            Apply(new BatchItemResult(customId, BatchItemOutcome.Succeeded, json, 0, 0, null), questions, ClaudeCodeModel, now, tally);
+        }
+
+        await db.SaveChangesAsync(ct);
+        return tally.Report(ClaudeCodeModel, new BatchProgress(true, 0, tally.Enriched, tally.Failed, 0, 0));
     }
 
     /// <summary>Checks every submitted batch and applies the ones that have finished.</summary>

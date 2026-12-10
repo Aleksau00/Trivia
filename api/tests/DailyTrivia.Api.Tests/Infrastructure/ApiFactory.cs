@@ -32,10 +32,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     /// </summary>
     public Task<string> AdminTokenAsync() => _adminToken ??= SignInAdminAsync();
 
-    /// <summary>
-    /// The API's clock, fixed at midday UTC so no test zone (UTC−11 to UTC+14) is near midnight.
-    /// Tests move it forward to exercise timers, token expiry and cooldowns.
-    /// </summary>
+    /// <summary>The API's clock, fixed so tests don't depend on when they run.</summary>
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 7, 12, 0, 0, TimeSpan.Zero));
 
     public async ValueTask InitializeAsync()

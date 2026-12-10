@@ -15,7 +15,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, ellipseOutline } from 'ionicons/icons';
-import { PlayerService } from '../core/player.service';
+import { GameService } from '../game/game.service';
 
 /**
  * Topic picker (PRD FR-T1, §12.3). First launch: welcome, pick topics, how the daily works, then play.
@@ -55,7 +55,7 @@ import { PlayerService } from '../core/player.service';
       <p class="hint">Choose at least one. Three or more keep your daily varied.</p>
 
       @if (loadError()) {
-        <p class="error" role="alert">Can't reach the server. Check your connection and try again.</p>
+        <p class="error" role="alert">Couldn't load the questions. Please try again.</p>
         <ion-button fill="outline" (click)="load()">Retry</ion-button>
       } @else if (topics().length === 0) {
         <ion-spinner name="dots" aria-label="Loading topics" />
@@ -154,12 +154,12 @@ import { PlayerService } from '../core/player.service';
   `,
 })
 export class OnboardingPage {
-  private readonly player = inject(PlayerService);
+  private readonly game = inject(GameService);
   private readonly router = inject(Router);
 
   protected readonly editing = inject(ActivatedRoute).snapshot.queryParamMap.has('edit');
-  protected readonly topics = this.player.topics;
-  protected readonly selected = signal(new Set<number>(this.player.me()?.interestTopicIds ?? []));
+  protected readonly topics = this.game.topics;
+  protected readonly selected = signal(new Set<number>(this.game.interests()));
   protected readonly loadError = signal(false);
   protected readonly saving = signal(false);
   protected readonly saveError = signal(false);
@@ -175,9 +175,9 @@ export class OnboardingPage {
   protected async load(): Promise<void> {
     this.loadError.set(false);
     try {
-      const [, me] = await Promise.all([this.player.loadTopics(), this.player.load()]);
+      await this.game.ready();
       if (this.selected().size === 0) {
-        this.selected.set(new Set(me.interestTopicIds));
+        this.selected.set(new Set(this.game.interests()));
       }
     } catch {
       this.loadError.set(true);
@@ -198,7 +198,7 @@ export class OnboardingPage {
     this.saving.set(true);
     this.saveError.set(false);
     try {
-      await this.player.saveInterests([...this.selected()]);
+      await this.game.saveInterests([...this.selected()]);
       await this.router.navigateByUrl(this.editing ? '/tabs/profile' : '/tabs/today', { replaceUrl: true });
     } catch {
       this.saveError.set(true);

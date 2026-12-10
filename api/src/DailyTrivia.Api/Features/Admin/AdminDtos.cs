@@ -27,8 +27,6 @@ public sealed record AdminQuestionDto(
     string? Attribution,
     QuestionStatus Status,
     IReadOnlyList<AdminOptionDto> Options,
-    DateOnly? ScheduledFor,
-    int TimesServed,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
     AiReviewDto? AiReview);
@@ -78,16 +76,14 @@ public sealed record SaveQuestionRequest(
 
 public sealed record ChangeStatusRequest(QuestionStatus Status);
 
-/// <summary>Question counts per topic, and how many more days of shared dailies the approved pool can fill.</summary>
+/// <summary>Question counts for one topic.</summary>
 public sealed record TopicContentStatsDto(
     int TopicId,
     int Draft,
     int InReview,
     int Approved,
     int Hidden,
-    int Archived,
-    int DaysOfDailyContent);
+    int Archived);
 
-/// <param name="BufferAlertDays">Below this many days of daily content a topic needs attention (app_config).</param>
 /// <param name="Unassigned">Drafts and questions in review that have no topic yet (ADR 0003).</param>
-public sealed record ContentStatsDto(IReadOnlyList<TopicContentStatsDto> Topics, int ApprovedTotal, int BufferAlertDays, int Unassigned);
+public sealed record ContentStatsDto(IReadOnlyList<TopicContentStatsDto> Topics, int ApprovedTotal, int Unassigned);

@@ -15,8 +15,8 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, closeCircle, timeOutline } from 'ionicons/icons';
-import { Api, DailyResultDto, DailyResultSlotDto, getDailyResult, getDailyToday } from '@daily-trivia/shared';
-import { PlayerService } from '../core/player.service';
+import { localDate } from '../game/daily-engine';
+import { DailyResult, GameService, ResultSlot } from '../game/game.service';
 import { difficultyLabel } from './play.page';
 
 /** Results screen (PRD FR-D8). Streak, XP, rank and achievements join it in later milestones. */
@@ -73,7 +73,7 @@ import { difficultyLabel } from './play.page';
               </ion-label>
               <div slot="end" class="points">
                 <strong>{{ slot.points }}</strong>
-                @if (slot.elapsedMs !== null && slot.elapsedMs !== undefined) {
+                @if (slot.elapsedMs !== null) {
                   <span>{{ seconds(slot.elapsedMs) }} s</span>
                 }
               </div>
@@ -129,20 +129,18 @@ import { difficultyLabel } from './play.page';
   `,
 })
 export class ResultPage {
-  private readonly api = inject(Api);
+  private readonly game = inject(GameService);
   private readonly router = inject(Router);
-  private readonly player = inject(PlayerService);
 
   /** A local date (yyyy-MM-dd) or "today"; bound from the route. */
   readonly date = input.required<string>();
 
-  protected readonly result = signal<DailyResultDto | null>(null);
+  protected readonly result = signal<DailyResult | null>(null);
   protected readonly failed = signal(false);
   protected readonly difficultyLabel = difficultyLabel;
 
   constructor() {
     addIcons({ checkmarkCircle, closeCircle, timeOutline });
-    void this.player.loadTopics().catch(() => undefined);
   }
 
   ionViewWillEnter(): void {
@@ -152,18 +150,22 @@ export class ResultPage {
   protected async load(): Promise<void> {
     this.failed.set(false);
     try {
-      const date = this.date() === 'today' ? (await this.api.invoke(getDailyToday)).localDate : this.date();
-      this.result.set(await this.api.invoke(getDailyResult, { date }));
+      const result = await this.game.result(this.date() === 'today' ? localDate() : this.date());
+      if (result) {
+        this.result.set(result);
+      } else {
+        await this.done();
+      }
     } catch {
       this.failed.set(true);
     }
   }
 
-  protected topicName(slot: DailyResultSlotDto): string {
-    return this.player.topic(slot.topicId)?.name ?? '';
+  protected topicName(slot: ResultSlot): string {
+    return this.game.topic(slot.topicId)?.name ?? '';
   }
 
-  protected verdict(slot: DailyResultSlotDto): string {
+  protected verdict(slot: ResultSlot): string {
     if (slot.isCorrect) {
       return 'Correct';
     }

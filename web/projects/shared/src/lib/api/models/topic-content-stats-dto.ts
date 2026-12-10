@@ -4,7 +4,6 @@
 export interface TopicContentStatsDto {
   approved: number;
   archived: number;
-  daysOfDailyContent: number;
   draft: number;
   hidden: number;
   inReview: number;
