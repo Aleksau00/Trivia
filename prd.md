@@ -112,7 +112,7 @@ There are 8 topics: **Science · History · Geography · Arts & Literature · En
 | k = 2–4 | Slots are spread as evenly as possible, never giving one topic two slots of the same difficulty (k=2 → 3+2, k=3 → 2+2+1, k=4 → 2+1+1+1) |
 | k = 1 | All 5 from that topic |
 
-Which topics are used, and which gets the extra slots, is random from day to day. Each slot gets a random question of its topic and difficulty that you haven't had. When you've had them all, you get the one you saw longest ago. If a topic has no usable question at that difficulty, another of your topics fills the slot.
+Which topics are used, and which gets the extra slots, is random from day to day. Each slot gets a random question of its topic and difficulty that you haven't had, and one with an explanation as long as any are left (ADR 0005). When you've had them all, you get the one you saw longest ago. If a topic has no usable question at that difficulty, another of your topics fills the slot.
 
 - **FR-D2** The app composes the challenge when you first start it that day and saves it, so reopening shows the same questions.
 - **FR-D3** One attempt per local date, with no retries.

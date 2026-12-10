@@ -33,9 +33,14 @@ export function planTopics(interests: readonly number[], random: Random): number
   return GAME_CONFIG.daily.slots.map((_, i) => topics[i % topics.length]);
 }
 
-/** A question the player hasn't had, or, when they have had them all, the one seen longest ago. */
+/**
+ * A question the player hasn't had, one with an explanation if there is such a one (ADR 0005). When they
+ * have had them all, the one seen longest ago.
+ */
 function pickOne(pool: readonly Question[], seen: Progress['seen'], random: Random): Question | undefined {
-  let best = pool.filter((q) => seen[q.id] === undefined);
+  const unseen = pool.filter((q) => seen[q.id] === undefined);
+  const explained = unseen.filter((q) => q.explanation !== '');
+  let best = explained.length > 0 ? explained : unseen;
   if (best.length === 0 && pool.length > 0) {
     const oldest = pool.map((q) => seen[q.id]).sort()[0];
     best = pool.filter((q) => seen[q.id] === oldest);
