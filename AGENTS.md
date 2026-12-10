@@ -61,6 +61,7 @@ Run from the folder shown. First time: `dotnet tool restore` in `api/` and `npm 
 - **Mobile constraints:**
   - The mobile app is portrait-only, phone-sized and fully offline (PRD §14).
   - Every control needs an accessible label, and right/wrong must never be shown by color alone (PRD §12.5).
+  - Colours, type, icons, animation, sound and the owl mascot follow [docs/design.md](docs/design.md).
 - **Capacitor and Android:**
   - Capacitor lives at the workspace root (`web/capacitor.config.ts`, `web/android/`); run `cap` commands from `web/`.
   - Edit native Android files only when the task requires it.
@@ -77,6 +78,7 @@ Run from the folder shown. First time: `dotnet tool restore` in `api/` and `npm 
 2. New behavior has tests: unit tests for rules such as scoring, composition and streaks, and integration tests for endpoints.
 3. The OpenAPI document and generated client are current.
 4. The PRD or an ADR is updated if a decision changed. The README is updated if setup or commands changed.
+5. UI changes pass the checklist in [docs/design.md](docs/design.md).
 
 ## Git
 

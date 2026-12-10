@@ -312,7 +312,7 @@ Runs on the PC only.
 Pick topics, read three lines on how it works, play. The first question is less than a minute from first launch.
 
 ### 12.4 Visual direction
-Playful and bright: rounded cards, bold type, one accent color per topic, light and dark modes following the system. Micro-animations and haptics arrive in M4.
+Fun and colourful: rounded cards, bold type, one accent color per topic, light and dark modes following the system. Animations, sounds, haptics and an owl mascot arrive in M4 (ADR 0006). The rules are in [docs/design.md](docs/design.md).
 
 ### 12.5 Accessibility
 - WCAG 2.2 AA contrast, support for Android font scaling, and TalkBack labels on every control.
@@ -422,7 +422,7 @@ Focused developer-days with AI assistance.
 | P1 On your phone | Question export and explanation import; game engine; on-device storage; screens; signed APK releases; removing the server's player features | 5–7 |
 | M2 Habit loop | Streaks and freezes; XP and levels; practice and mistake review; reminders | 6–9 |
 | M3 Progress | Stats and mastery; achievements; share card | 6–9 |
-| M4 Polish | Theme, animations, haptics, icon and splash; extended time and reduced motion; progress backup | 4–7 |
+| M4 Polish | Theme, animations, sounds, haptics, owl mascot, icon and splash; extended time and reduced motion; progress backup | 4–7 |
 | **Total remaining** | | **21–32** |
 
 ### 17.2 Milestones
