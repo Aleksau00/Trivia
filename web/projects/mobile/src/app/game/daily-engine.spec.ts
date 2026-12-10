@@ -56,6 +56,22 @@ describe('composing the daily (FR-D1)', () => {
     expect(compose(progress).slots[4].questionId).toBe(hard[0].id);
   });
 
+  it('asks questions with an explanation first, but never repeats one just for that', () => {
+    const hard = bank.questions.filter((q) => q.topicId === 1 && q.difficulty === 'hard');
+    const questions = bank.questions.map((q) => ({ ...q, explanation: q.id === hard[2].id ? 'Why.' : '' }));
+    const progress = withTopics([1]);
+    const hardPick = (seed: number) => composeDaily(questions, progress, '2026-12-10', seededRandom(seed)).slots[4];
+
+    for (let seed = 1; seed <= 10; seed++) {
+      expect(hardPick(seed).questionId).toBe(hard[2].id);
+    }
+
+    progress.seen = { [hard[2].id]: '2026-12-01' };
+    for (let seed = 1; seed <= 10; seed++) {
+      expect(hardPick(seed).questionId).not.toBe(hard[2].id);
+    }
+  });
+
   it('never picks a hidden question (FR-R1)', () => {
     const progress = withTopics([1]);
     const hard = bank.questions.filter((q) => q.topicId === 1 && q.difficulty === 'hard');
