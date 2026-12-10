@@ -147,12 +147,14 @@ Which topics are used, and which gets the extra slots, is random from day to day
 - **FR-P1** A round is 5 **untimed** questions, ordered E, E, M, M, H, from "My mix" or one of your topics. There is no limit on rounds.
 - **FR-P3** Selection:
   - Up to 2 questions per round are **mistake-review** items that are due: questions you got wrong come back after 1 → 3 → 7 → 14 days.
-  - The rest are questions you haven't had; when those run out, the least recently seen.
-- **FR-P5** Explanations and "This question is wrong" work as in the Daily Challenge. Practice XP is 5 per correct answer, plus 5 for a perfect round.
+  - A review item takes a slot of its own difficulty; the longest overdue go first, and any that don't fit wait for a later round.
+  - The rest are questions you haven't had, explained ones first as in the daily (ADR 0005); when those run out, the least recently seen. Practice never asks a question from today's unfinished Daily Challenge.
+- **FR-P5** Explanations and "This question is wrong" work as in the Daily Challenge. Practice XP is 5 per correct answer, plus 5 for a perfect round. The XP is shown after the round and saved, so levels (§6.2) can count it when they arrive.
+- **FR-P6** A round you leave is kept, and the Practice tab offers to continue it. Starting a new round replaces it.
 
 ### 5.4 Learning layer
 - **Explanations** are 1–2 sentences, at most 280 characters, saying why the answer is right and adding one memorable fact. They are drafted by Claude (§11.4). A question without one still plays and shows just the correct answer.
-- **Mistake review** (FR-P3): answering a review item correctly moves it to the next interval. After the 14-day step it counts as learned.
+- **Mistake review** (FR-P3): answering a review item correctly moves it to the next interval. After the 14-day step it counts as learned. A wrong or timed-out answer, in the Daily Challenge or in practice, adds the question or starts it again at 1 day. Wrong answers saved before this feature existed are included.
 - **FR-R1 This question is wrong:** one tap hides the question so it never comes back. Profile lists hidden questions, so they can be fixed or removed on the PC.
 
 ### 5.5 Day boundary
@@ -355,7 +357,7 @@ Phone: Angular + Ionic app
 Removed.
 
 ### 13.5 Data model
-- **On the phone:** chosen topics · daily attempts by date (slots, answers, times, score, status) · when each question was last seen · hidden question ids. Practice, streaks, XP and achievements add to this in M2–M3.
+- **On the phone:** chosen topics · daily attempts by date (slots, answers, times, score, status) · when each question was last seen · hidden question ids · mistakes waiting for review and how many were learned · the latest practice round, rounds completed and practice XP. Streaks, XP levels and achievements add to this in M2–M3.
 - **On the PC:** `topics` · `questions` · `question_options` · `content_batches`.
 
 ### 13.6 API surface
@@ -429,7 +431,7 @@ Focused developer-days with AI assistance.
 | M0 Foundations | The app shell talks to the API; migrations run; CI is green | Done |
 | M1 Playable daily | Admin CRUD and import; ≥ 100 reviewed questions; daily and quiz UI | Done (under PRD 1.1) |
 | **P1 On your phone** | §2.2 | **Current** |
-| M2 Habit loop | Streaks, XP, practice with mistake review and reminders work offline | |
+| M2 Habit loop | Streaks, XP, practice with mistake review and reminders work offline | Practice and mistake review built early, at the owner's request |
 | M3 Progress | Stats, mastery, achievements and share card | |
 | M4 Polish | Accessibility options; a progress backup can be saved and restored; no known bugs after a week of daily use | |
 
@@ -490,11 +492,13 @@ None required (§11.4).
 | `daily.extendedTimeFactor` | 1.5 |
 | `scoring.basePoints` | E 50 / M 100 / H 150 |
 | `scoring.speedBonusMax` | 0.5 |
+| `practice.slots` | E, E, M, M, H |
 | `practice.maxReviewItems` | 2 |
 | `review.intervalsDays` | 1, 3, 7, 14 |
 | `streak.freezeCap` | 2 |
 | `streak.freezeEveryDays` | 7 |
 | `xp.practicePerCorrect` | 5 |
+| `xp.practicePerfectBonus` | 5 |
 | `xp.levelStep` | 100 |
 | `notifications.reminderDefault` | 19:00 |
 | `notifications.atRiskTime` | 21:00 |

@@ -1,20 +1,183 @@
-import { Component } from '@angular/core';
-import { IonContent, IonHeader, IonText, IonTitle, IonToolbar } from '@ionic/angular';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonNote,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { playCircleOutline, refreshOutline, shuffleOutline } from 'ionicons/icons';
+import { NoQuestionsError } from '../game/daily-engine';
+import { GameService, PracticeSummary } from '../game/game.service';
 
+/** Practice tab: start "My mix" or one topic, and see how many mistakes are due for review (PRD §12.1). */
 @Component({
   selector: 'dt-practice',
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonText],
+  imports: [
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonContent,
+    IonList,
+    IonListHeader,
+    IonItem,
+    IonLabel,
+    IonNote,
+    IonIcon,
+    IonButton,
+    IonSpinner,
+  ],
   template: `
     <ion-header [translucent]="true">
       <ion-toolbar>
         <ion-title>Practice</ion-title>
       </ion-toolbar>
     </ion-header>
-    <ion-content [fullscreen]="true" class="ion-padding">
-      <ion-text color="medium">
-        <p>Untimed practice rounds and mistake review arrive in milestone M2.</p>
-      </ion-text>
+    <ion-content [fullscreen]="true">
+      @if (summary(); as s) {
+        <div class="intro">
+          <p>Rounds of 5 questions with no timer. Play as many as you like.</p>
+          <p class="due" data-testid="due-count">
+            <ion-icon name="refresh-outline" aria-hidden="true" />
+            @if (s.dueCount === 0) {
+              No mistakes due for review.
+            } @else {
+              {{ s.dueCount }} {{ s.dueCount === 1 ? 'mistake' : 'mistakes' }} due for review
+            }
+          </p>
+        </div>
+
+        @if (message()) {
+          <p class="problem" role="alert">{{ message() }}</p>
+        }
+
+        <ion-list lines="full">
+          @if (s.unfinished; as round) {
+            <ion-item button class="continue" [disabled]="starting()" (click)="resume()">
+              <ion-icon slot="start" name="play-circle-outline" color="primary" aria-hidden="true" />
+              <ion-label class="ion-text-wrap">
+                <h2>Continue your round</h2>
+                <p>{{ roundName(round.topicId) }} · {{ round.answeredCount }} of {{ round.questionCount }} answered</p>
+              </ion-label>
+            </ion-item>
+          }
+
+          <ion-list-header>
+            <ion-label>Start a new round</ion-label>
+          </ion-list-header>
+          <ion-item button class="mix" [disabled]="starting()" (click)="start(null)">
+            <ion-icon slot="start" name="shuffle-outline" aria-hidden="true" />
+            <ion-label class="ion-text-wrap">
+              <h2>My mix</h2>
+              <p>All your topics</p>
+            </ion-label>
+          </ion-item>
+          @for (topic of topics(); track topic.id) {
+            <ion-item button class="topic" [disabled]="starting()" (click)="start(topic.id)">
+              <span slot="start" class="dot" [style.background]="topic.accentColor" aria-hidden="true"></span>
+              <ion-label class="ion-text-wrap">{{ topic.name }}</ion-label>
+              @if (s.dueByTopic[topic.id]; as due) {
+                <ion-note slot="end">{{ due }} to review</ion-note>
+              }
+            </ion-item>
+          }
+        </ion-list>
+      } @else if (failed()) {
+        <div class="intro">
+          <p role="alert">Something went wrong loading practice.</p>
+          <ion-button fill="outline" (click)="load()">Try again</ion-button>
+        </div>
+      } @else {
+        <div class="intro"><ion-spinner name="dots" aria-label="Loading practice" /></div>
+      }
     </ion-content>
   `,
+  styles: `
+    .intro {
+      padding: 0 16px;
+    }
+    .due {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .problem {
+      margin: 0 16px 8px;
+      color: var(--ion-color-danger);
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-inline: 5px 21px;
+    }
+  `,
 })
-export class PracticePage {}
+export class PracticePage {
+  private readonly game = inject(GameService);
+  private readonly router = inject(Router);
+
+  protected readonly summary = signal<PracticeSummary | null>(null);
+  protected readonly failed = signal(false);
+  protected readonly starting = signal(false);
+  protected readonly message = signal('');
+  protected readonly topics = computed(() => this.game.topics().filter((t) => this.game.interests().includes(t.id)));
+
+  constructor() {
+    addIcons({ playCircleOutline, refreshOutline, shuffleOutline });
+  }
+
+  /** Ionic calls this each time the tab is shown, so the counts are fresh after playing. */
+  ionViewWillEnter(): void {
+    this.message.set('');
+    void this.load();
+  }
+
+  protected async load(): Promise<void> {
+    this.failed.set(false);
+    try {
+      this.summary.set(await this.game.practiceSummary());
+    } catch {
+      this.summary.set(null);
+      this.failed.set(true);
+    }
+  }
+
+  protected roundName(topicId: number | null): string {
+    return topicId === null ? 'My mix' : (this.game.topic(topicId)?.name ?? '');
+  }
+
+  protected async start(topicId: number | null): Promise<void> {
+    if (this.starting()) {
+      return;
+    }
+    this.starting.set(true);
+    this.message.set('');
+    try {
+      await this.game.startPractice(topicId);
+      await this.resume();
+    } catch (error) {
+      this.message.set(
+        error instanceof NoQuestionsError
+          ? 'There aren’t enough questions left for a round. Pick more topics in Profile.'
+          : 'Couldn’t start a round. Please try again.',
+      );
+    } finally {
+      this.starting.set(false);
+    }
+  }
+
+  protected async resume(): Promise<void> {
+    await this.router.navigateByUrl('/practice/play');
+  }
+}

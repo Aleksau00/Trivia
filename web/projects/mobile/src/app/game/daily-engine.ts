@@ -37,7 +37,7 @@ export function planTopics(interests: readonly number[], random: Random): number
  * A question the player hasn't had, one with an explanation if there is such a one (ADR 0005). When they
  * have had them all, the one seen longest ago.
  */
-function pickOne(pool: readonly Question[], seen: Progress['seen'], random: Random): Question | undefined {
+export function pickOne(pool: readonly Question[], seen: Progress['seen'], random: Random): Question | undefined {
   const unseen = pool.filter((q) => seen[q.id] === undefined);
   const explained = unseen.filter((q) => q.explanation !== '');
   let best = explained.length > 0 ? explained : unseen;
@@ -92,7 +92,7 @@ export function composeDaily(
   return { date, status: 'inProgress', slots };
 }
 
-function toSlot(question: Question, random: Random): Slot {
+export function toSlot(question: Question, random: Random): Slot {
   const indexes = question.options.map((_, i) => i);
   // Multiple-choice options are shuffled; True/False keeps its natural order (FR-D4).
   const order = question.type === 'multipleChoice' ? shuffle(indexes, random) : indexes;

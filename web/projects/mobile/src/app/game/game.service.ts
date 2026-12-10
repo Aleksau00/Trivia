@@ -17,10 +17,20 @@ import {
   Difficulty,
   emptyProgress,
   HiddenQuestion,
+  PracticeSlot,
   Progress,
   Question,
   Topic,
 } from './model';
+import {
+  answerPractice,
+  composePractice,
+  currentPracticeIndex,
+  dueReviews,
+  recordReview,
+  reviewFromAttempts,
+  roundXp,
+} from './practice-engine';
 import { PROGRESS_STORE } from './progress-store';
 import { QUESTION_BANK } from './question-bank';
 
@@ -83,9 +93,56 @@ export interface DailyResult {
   slots: ResultSlot[];
 }
 
+export interface PracticeSummary {
+  /** Mistakes ready to come back, across your topics. */
+  dueCount: number;
+  dueByTopic: Record<number, number>;
+  /** A round left unfinished, if there is one. */
+  unfinished: { topicId: number | null; answeredCount: number; questionCount: number } | null;
+}
+
+export interface PracticeQuestionView {
+  slotIndex: number;
+  questionCount: number;
+  topicId: number;
+  difficulty: Difficulty;
+  prompt: string;
+  options: string[];
+  isReview: boolean;
+}
+
+export interface PracticeResultSlot {
+  topicId: number;
+  difficulty: Difficulty;
+  prompt: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+}
+
+export interface PracticeResult {
+  topicId: number | null;
+  correctCount: number;
+  questionCount: number;
+  xp: number;
+  slots: PracticeResultSlot[];
+}
+
+export type NextPracticeQuestion =
+  | { kind: 'question'; question: PracticeQuestionView }
+  | { kind: 'finished'; result: PracticeResult }
+  | { kind: 'notStarted' };
+
+export interface PracticeAnswerResult {
+  isCorrect: boolean;
+  chosenOptionIndex: number;
+  correctOptionIndex: number;
+  explanation: string;
+  roundFinished: boolean;
+}
+
 /**
  * The game on the phone: holds the bundled questions and the saved progress, applies the rules in
- * `daily-engine.ts` and saves every change.
+ * `daily-engine.ts` and `practice-engine.ts` and saves every change.
  */
 @Injectable({ providedIn: 'root' })
 export class GameService {
@@ -117,6 +174,10 @@ export class GameService {
   async saveInterests(topicIds: readonly number[]): Promise<void> {
     await this.ready();
     this.progress.interests = [...topicIds].sort((a, b) => a - b);
+    // An open practice round must not go on to ask about a topic that was just dropped (FR-T3).
+    if (this.progress.practiceRound?.slots.some((slot) => !topicIds.includes(slot.topicId))) {
+      this.progress.practiceRound = null;
+    }
     this.interests.set(this.progress.interests);
     await this.save();
   }
@@ -191,6 +252,8 @@ export class GameService {
       throw new Error('There is no challenge on this date.');
     }
     if (recordAnswer(attempt, slotIndex, choice, Date.now())) {
+      const { questionId, answer } = attempt.slots[slotIndex];
+      recordReview(this.progress, questionId, answer!.isCorrect, attempt.date);
       await this.save();
     }
 
@@ -245,7 +308,117 @@ export class GameService {
   /** "This question is wrong": it never comes back (PRD FR-R1). */
   async hide(date: string, slotIndex: number): Promise<void> {
     await this.ready();
-    const slot = this.progress.attempts[date]?.slots[slotIndex];
+    await this.hideQuestion(this.progress.attempts[date]?.slots[slotIndex]);
+  }
+
+  /** What the Practice tab shows (PRD §12.1). */
+  async practiceSummary(): Promise<PracticeSummary> {
+    await this.ready();
+    const date = localDate();
+    await this.current(date);
+    const due = dueReviews(this.questions, this.progress, date);
+    const dueByTopic: Record<number, number> = {};
+    for (const question of due) {
+      dueByTopic[question.topicId] = (dueByTopic[question.topicId] ?? 0) + 1;
+    }
+    const round = this.progress.practiceRound;
+    const answeredCount = round?.slots.filter((s) => s.choice !== null).length ?? 0;
+    return {
+      dueCount: due.length,
+      dueByTopic,
+      unfinished:
+        round && answeredCount < round.slots.length
+          ? { topicId: round.topicId, answeredCount, questionCount: round.slots.length }
+          : null,
+    };
+  }
+
+  /** Starts a new round for one topic, or "My mix" when `topicId` is null, replacing any earlier one (FR-P1). */
+  async startPractice(topicId: number | null): Promise<void> {
+    await this.ready();
+    const date = localDate();
+    await this.current(date);
+    this.progress.practiceRound = composePractice(this.questions, this.progress, topicId, date, Math.random);
+    await this.save();
+  }
+
+  /** The practice question to show now, or the round's result once all are answered. */
+  async nextPracticeQuestion(): Promise<NextPracticeQuestion> {
+    await this.ready();
+    const round = this.progress.practiceRound;
+    if (!round) {
+      return { kind: 'notStarted' };
+    }
+    const slotIndex = currentPracticeIndex(round);
+    if (slotIndex === -1) {
+      return {
+        kind: 'finished',
+        result: {
+          topicId: round.topicId,
+          correctCount: round.slots.filter((s) => s.choice === s.correct).length,
+          questionCount: round.slots.length,
+          xp: roundXp(round),
+          slots: round.slots.map((s) => ({
+            topicId: s.topicId,
+            difficulty: s.difficulty,
+            prompt: s.prompt,
+            correctAnswer: s.options[s.correct],
+            isCorrect: s.choice === s.correct,
+          })),
+        },
+      };
+    }
+
+    const slot = round.slots[slotIndex];
+    const date = localDate();
+    if (this.progress.seen[slot.questionId] !== date) {
+      this.progress.seen[slot.questionId] = date;
+      await this.save();
+    }
+    return {
+      kind: 'question',
+      question: {
+        slotIndex,
+        questionCount: round.slots.length,
+        topicId: slot.topicId,
+        difficulty: slot.difficulty,
+        prompt: slot.prompt,
+        options: slot.options,
+        isReview: slot.isReview,
+      },
+    };
+  }
+
+  /** Answers the practice question on screen. */
+  async answerPractice(slotIndex: number, choice: number): Promise<PracticeAnswerResult> {
+    await this.ready();
+    if (answerPractice(this.progress, slotIndex, choice, localDate())) {
+      await this.save();
+    }
+
+    const round = this.progress.practiceRound;
+    const slot = round?.slots[slotIndex];
+    if (!round || !slot || slot.choice === null) {
+      throw new Error('This question is not open.');
+    }
+    return {
+      isCorrect: slot.choice === slot.correct,
+      chosenOptionIndex: slot.choice,
+      correctOptionIndex: slot.correct,
+      explanation: slot.explanation,
+      roundFinished: currentPracticeIndex(round) === -1,
+    };
+  }
+
+  /** "This question is wrong" during practice (PRD FR-P5). */
+  async hidePractice(slotIndex: number): Promise<void> {
+    await this.ready();
+    await this.hideQuestion(this.progress.practiceRound?.slots[slotIndex]);
+  }
+
+  private async hideQuestion(
+    slot: Pick<PracticeSlot, 'questionId' | 'prompt' | 'options' | 'correct'> | undefined,
+  ): Promise<void> {
     if (!slot || this.progress.hidden.some((h) => h.id === slot.questionId)) {
       return;
     }
@@ -253,6 +426,7 @@ export class GameService {
       ...this.progress.hidden,
       { id: slot.questionId, prompt: slot.prompt, answer: slot.options[slot.correct] },
     ];
+    delete this.progress.review[slot.questionId];
     this.hidden.set(this.progress.hidden);
     await this.save();
   }
@@ -261,7 +435,11 @@ export class GameService {
   private async current(date: string): Promise<Attempt | undefined> {
     const closed = closeStale(this.progress, date);
     const attempt = this.progress.attempts[date];
+    const open = attempt ? currentSlotIndex(attempt) : -1;
     const expired = attempt ? expireOverdue(attempt, Date.now()) : false;
+    if (attempt && expired) {
+      recordReview(this.progress, attempt.slots[open].questionId, false, attempt.date);
+    }
     if (closed || expired) {
       await this.save();
     }
@@ -285,7 +463,12 @@ export class GameService {
     try {
       const progress = JSON.parse(saved) as Progress;
       if (progress.version === 1) {
-        return { ...emptyProgress(), ...progress };
+        const merged = { ...emptyProgress(), ...progress };
+        // Saved before mistake review existed: the wrong answers in past dailies become its first items.
+        if (!('review' in progress)) {
+          merged.review = reviewFromAttempts(merged);
+        }
+        return merged;
       }
     } catch {
       // Not JSON: handled below.

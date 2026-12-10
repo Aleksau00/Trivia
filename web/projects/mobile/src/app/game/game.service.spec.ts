@@ -116,6 +116,108 @@ describe('GameService', () => {
     expect(reopened.hidden().map((h) => h.prompt)).toEqual([q.prompt]);
   });
 
+  it('brings a wrong daily answer back in practice the next day (FR-P3)', async () => {
+    const game = openApp();
+    await game.saveInterests([1]);
+    await game.start();
+    const missed = await question(game);
+    await game.answer(missed.date, 0, null);
+    expect((await game.practiceSummary()).dueCount).toBe(0);
+
+    vi.setSystemTime(new Date(2026, 11, 11, 8, 0, 0));
+    const next = openApp();
+
+    expect(await next.practiceSummary()).toMatchObject({ dueCount: 1, dueByTopic: { 1: 1 } });
+    await next.startPractice(null);
+    const round = JSON.parse(store.saved!).practiceRound;
+    expect(round.slots.filter((s: { isReview: boolean }) => s.isReview)).toMatchObject([{ prompt: missed.prompt }]);
+  });
+
+  it('counts a daily question that timed out while the app was closed as a mistake', async () => {
+    const game = openApp();
+    await game.saveInterests([1]);
+    await game.start();
+    await question(game);
+
+    vi.setSystemTime(new Date(2026, 11, 10, 13, 0, 0));
+    await openApp().today();
+
+    expect(Object.keys(JSON.parse(store.saved!).review)).toHaveLength(1);
+  });
+
+  it('resumes a practice round after the app is closed, then reports the result', async () => {
+    const game = openApp();
+    await game.saveInterests([1]);
+    await game.startPractice(1);
+
+    async function answerRight(app: GameService): Promise<number> {
+      const next = await app.nextPracticeQuestion();
+      if (next.kind !== 'question') {
+        throw new Error(`expected a question, got ${next.kind}`);
+      }
+      const { slotIndex, options } = next.question;
+      await app.answerPractice(
+        slotIndex,
+        options.findIndex((o) => o.startsWith('Right')),
+      );
+      return slotIndex;
+    }
+    await answerRight(game);
+
+    const reopened = openApp();
+    expect((await reopened.practiceSummary()).unfinished).toEqual({ topicId: 1, answeredCount: 1, questionCount: 5 });
+    for (let i = 1; i < 5; i++) {
+      expect(await answerRight(reopened)).toBe(i);
+    }
+
+    expect(await reopened.nextPracticeQuestion()).toMatchObject({
+      kind: 'finished',
+      result: { correctCount: 5, xp: 30 },
+    });
+    expect((await reopened.practiceSummary()).unfinished).toBeNull();
+    expect((await reopened.today()).status).toBe('notStarted');
+  });
+
+  it('drops an open practice round when its topic is deselected (FR-T3)', async () => {
+    const game = openApp();
+    await game.saveInterests([1, 2]);
+    await game.startPractice(1);
+
+    await game.saveInterests([2]);
+
+    expect(await game.nextPracticeQuestion()).toEqual({ kind: 'notStarted' });
+  });
+
+  it('loads progress saved before practice existed and keeps all of it (PRD §13.3)', async () => {
+    const answer = { choice: 1, isCorrect: false, timedOut: false, elapsedMs: 5, points: 0 };
+    const slot = {
+      questionId: 1,
+      topicId: 1,
+      difficulty: 'easy',
+      prompt: 'Question 1',
+      options: ['Right 1', 'Wrong A'],
+      correct: 0,
+      explanation: '',
+      shownAt: 1,
+      answer,
+    };
+    const old = {
+      version: 1,
+      interests: [1],
+      attempts: { '2026-12-09': { date: '2026-12-09', status: 'completed', slots: [slot] } },
+      seen: { 1: '2026-12-09' },
+      hidden: [{ id: 2, prompt: 'Question 2', answer: 'Right 2' }],
+    };
+    store.saved = JSON.stringify(old);
+    const game = openApp();
+
+    expect((await game.practiceSummary()).dueCount).toBe(1);
+    await game.startPractice(null);
+
+    expect(JSON.parse(store.saved!)).toMatchObject(old);
+    expect(store.aside).toBeNull();
+  });
+
   it('sets unreadable saved data aside instead of overwriting it', async () => {
     store.saved = 'not json';
     const game = openApp();

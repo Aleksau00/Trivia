@@ -6,7 +6,7 @@ A personal quiz app for Android. Once a day it asks you 5 timed questions, easy 
 
 It runs entirely on the phone: no account, no server, no internet connection and nothing to pay for.
 
-**Status:** milestone **P1 (on your phone)**. The Daily Challenge works; practice, streaks and stats come later ([roadmap](#roadmap)). The full specification is in [prd.md](prd.md).
+**Status:** milestone **P1 (on your phone)**. The Daily Challenge and practice with mistake review work; streaks and stats come later ([roadmap](#roadmap)). The full specification is in [prd.md](prd.md).
 
 ## Put it on your phone
 
@@ -178,7 +178,7 @@ Building the API writes `api/openapi/daily-trivia-api.json`, and `npm run genera
 | Question database | PostgreSQL 18, EF Core 10 | `docker-compose.yml`, `api/src/DailyTrivia.Infrastructure` |
 | CI and releases | GitHub Actions and GitHub Releases | `.github/workflows/ci.yml` |
 
-The game rules are in `web/projects/mobile/src/app/game`; the timer and points are set in `game-config.ts`.
+The game rules are in `web/projects/mobile/src/app/game`; the timer, points and review intervals are set in `game-config.ts`.
 
 ## Roadmap
 
@@ -187,7 +187,7 @@ The game rules are in `web/projects/mobile/src/app/game`; the timer and points a
 | M0 Foundations | Repository, API, database, app shell, CI | ✅ Done |
 | M1 Playable daily | Question bank, admin app, daily quiz | ✅ Done |
 | P1 On your phone | Offline app with bundled questions, installable APK | Current |
-| M2 Habit loop | Streaks, XP, practice with mistake review, reminders | Planned |
+| M2 Habit loop | Streaks, XP, practice with mistake review, reminders | Practice done, rest planned |
 | M3 Progress | Stats, topic mastery, achievements, share card | Planned |
 | M4 Polish | Theme, animations, accessibility options, progress backup | Planned |
 
