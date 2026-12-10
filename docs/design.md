@@ -24,7 +24,8 @@ Reference screen: the quiz question and answer reveal. New screens should look l
 | Correct | `--ion-color-success` | Correct answer, always with a checkmark icon and the word "Correct" |
 | Wrong | `--ion-color-danger` | Wrong answer, always with a cross icon and the word "Wrong" |
 
-- Bright, saturated colours on light, soft backgrounds. Use large areas of colour (cards, headers), not thin coloured lines.
+- Bright, saturated colours on a warm, speckled cream background (deep plum in dark mode). No pure white surfaces. Use large areas of colour (cards, headers), not thin coloured lines.
+- **No colour-fade gradients.** Big cards are flat illustrations: Hoot's night sky (`ui/night-sky.ts`) with a moon, stars and hills.
 - Right and wrong are never shown by colour alone (PRD §12.5).
 - Text meets WCAG AA contrast (4.5:1, or 3:1 for large bold text) in light and dark mode. Check new colour pairs before using them.
 - Light and dark mode follow the phone's setting. Every colour must work in both.
@@ -70,17 +71,17 @@ Animations make the app feel alive. They must never slow the player down.
 ## 7. Sound and haptics
 
 - Short, bright, cartoony sounds (under 1 second): tap, correct, wrong (soft and friendly, never a harsh buzzer), timer tick for the last 5 seconds, celebration.
-- Quiet by default and never overlapping. Not every tap needs a sound; tap sounds only on answer options and main buttons.
-- A **Sounds** on/off switch in Profile settings, saved on the phone. Sounds also stay silent when the setting is off, even during celebrations.
-- Sounds must be free: CC0 (for example Kenney's audio packs) or made in-house (for example with jsfxr). Ship them in the app as small files, and record each one's source and licence in the credits.
-- Haptics with `@capacitor/haptics`: a light tap on answer select, success on correct, a soft warning on wrong. Follow the same on/off setting as sounds, or its own switch.
+- Quiet by default and never overlapping. Not every tap needs a sound; tap sounds only on answer options and topic picks.
+- One **Sounds and vibration** switch in Profile settings, saved on the phone. When it is off the app stays silent, even during celebrations.
+- Sounds must be free. The app synthesizes them itself (`core/feedback.service.ts`), so there are no files or licences to track. A recorded sound added later must be CC0 or made for the app, bundled and credited.
+- Haptics with `@capacitor/haptics`: a light tap on answer select, success on correct, a soft warning on wrong. They follow the same switch as sounds.
 
 ## 8. Mascot: the owl
 
 A friendly cartoon owl that reacts to the player. Working name: **Hoot** (the owner may rename it).
 
 - **Look:** round and chunky, big eyes, drawn in the app's purple and orange with flat colours and a thick soft outline. Simple enough to read at 48px.
-- **Format:** SVG, made for this app (drawn by the owner or by Claude), so it costs nothing and scales cleanly. Keep the files in the app's assets with one file per pose.
+- **Format:** SVG, made for this app (drawn by the owner or by Claude), so it costs nothing and scales cleanly. It is one component, `ui/owl.ts`, with a `pose` input.
 - **Poses:** idle, thinking, happy (correct), cheering (perfect score, streak), kind "oops" (wrong, never sad or angry at the player), sleepy (today's challenge done, come back tomorrow), waving (onboarding).
 - **Where it appears:** onboarding, results, empty states and the "come back tomorrow" card. It may react briefly after an answer. It never covers the question, answers or timer, and it doesn't appear on every screen.
 - **Voice:** short, warm, a little silly. "Nice one!" "Owl-most had it!" Never sarcastic, never shaming.
@@ -100,9 +101,11 @@ A friendly cartoon owl that reacts to the player. Working name: **Hoot** (the ow
 | Bundle fonts, sounds and art in the app | Load anything from the internet |
 | Use free assets and credit them | Use assets without a clear free licence |
 
-## 10. When it arrives
+## 10. What is built
 
-Animations, sounds, haptics and the mascot are part of milestone M4 Polish (PRD §17.2). Until then, new screens follow the colour, shape, type and icon rules, and leave room for the mascot and animations without building them early.
+The theme, bundled Nunito font, owl, animations, sounds and haptics are in the app (ADR 0007). Shared motion lives in `styles.scss`, colors and shapes in `theme/variables.scss`, and shared pieces (owl, topic icon, confetti, counting score) in `app/ui/`.
+
+Still to come in M4: app icon and splash screen, and an in-app reduced-motion setting (the phone's own setting is already followed).
 
 ## 11. Checklist for UI changes
 

@@ -14,7 +14,11 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, close, closeCircle, flagOutline, timeOutline } from 'ionicons/icons';
+import { FeedbackService } from '../core/feedback.service';
 import { AnswerResult, GameService, QuestionView } from '../game/game.service';
+import { Owl } from '../ui/owl';
+import { reaction } from '../ui/phrases';
+import { TopicIcon } from '../ui/topic-icon';
 
 type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'error';
 
@@ -39,6 +43,8 @@ export function difficultyLabel(difficulty: string): string {
     IonFooter,
     IonProgressBar,
     IonSpinner,
+    Owl,
+    TopicIcon,
   ],
   templateUrl: './play.page.html',
   styleUrl: './play.page.scss',
@@ -46,6 +52,7 @@ export function difficultyLabel(difficulty: string): string {
 export class PlayPage {
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
+  private readonly feedback = inject(FeedbackService);
 
   protected readonly phase = signal<Phase>('loading');
   protected readonly question = signal<QuestionView | null>(null);
@@ -61,10 +68,11 @@ export class PlayPage {
     const q = this.question();
     return q ? this.remainingMs() / q.timeLimitMs : 0;
   });
-  protected readonly topicName = computed(() => {
+  protected readonly topic = computed(() => {
     const q = this.question();
-    return q ? (this.game.topic(q.topicId)?.name ?? '') : '';
+    return q ? this.game.topic(q.topicId) : undefined;
   });
+  protected readonly reaction = reaction;
   protected readonly difficultyLabel = difficultyLabel;
 
   private deadline = 0;
@@ -107,6 +115,9 @@ export class PlayPage {
     }
     this.stopTimer();
     this.chosen.set(index);
+    if (index !== null) {
+      this.feedback.play('tap');
+    }
     await this.submit(question, index);
   }
 
@@ -156,8 +167,10 @@ export class PlayPage {
     this.phase.set('submitting');
     this.unsaved = null;
     try {
-      this.result.set(await this.game.answer(question.date, question.slotIndex, choice));
+      const result = await this.game.answer(question.date, question.slotIndex, choice);
+      this.result.set(result);
       this.phase.set('revealed');
+      this.feedback.play(result.isCorrect ? 'correct' : 'wrong');
     } catch {
       this.unsaved = { question, choice };
       this.fail('Couldn’t save your answer. Please try again.');
@@ -179,7 +192,11 @@ export class PlayPage {
     }
     this.timer = setInterval(() => {
       const left = Math.max(0, this.deadline - Date.now());
+      const before = this.secondsLeft();
       this.remainingMs.set(left);
+      if (left > 0 && this.secondsLeft() < before && this.secondsLeft() <= 5) {
+        this.feedback.play('tick');
+      }
       if (left === 0) {
         void this.answer(null);
       }

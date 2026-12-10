@@ -10,9 +10,12 @@ import {
   IonListHeader,
   IonNote,
   IonTitle,
+  IonToggle,
   IonToolbar,
 } from '@ionic/angular';
+import { FeedbackService } from '../core/feedback.service';
 import { GameService } from '../game/game.service';
+import { Owl } from '../ui/owl';
 
 /** Profile tab: topics, flagged questions and credits (PRD §12.1). Stats join it in milestone M3. */
 @Component({
@@ -28,7 +31,9 @@ import { GameService } from '../game/game.service';
     IonLabel,
     IonButton,
     IonNote,
+    IonToggle,
     RouterLink,
+    Owl,
   ],
   template: `
     <ion-header [translucent]="true">
@@ -37,13 +42,24 @@ import { GameService } from '../game/game.service';
       </ion-toolbar>
     </ion-header>
     <ion-content [fullscreen]="true">
-      <ion-list>
+      <ion-list lines="none" class="dt-cards">
+        <ion-list-header>
+          <ion-label>Settings</ion-label>
+        </ion-list-header>
+        <ion-item>
+          <ion-toggle [checked]="soundsOn()" (ionChange)="setSounds($event.detail.checked)">
+            Sounds and vibration
+          </ion-toggle>
+        </ion-item>
+
         <ion-list-header>
           <ion-label>Your topics</ion-label>
         </ion-list-header>
         <ion-item>
           <ion-label class="ion-text-wrap">{{ topicNames() }}</ion-label>
-          <ion-button slot="end" fill="clear" routerLink="/onboarding" [queryParams]="{ edit: 1 }">Edit</ion-button>
+          <ion-button slot="end" fill="clear" routerLink="/onboarding" [queryParams]="{ edit: 1 }"
+            >Edit</ion-button
+          >
         </ion-item>
 
         <ion-list-header>
@@ -58,11 +74,14 @@ import { GameService } from '../game/game.service';
           </ion-item>
         } @empty {
           <ion-item>
-            <ion-label color="medium">None. Use “This question is wrong” after answering one.</ion-label>
+            <dt-owl slot="start" [small]="true" pose="happy" />
+            <ion-label class="ion-text-wrap" color="medium">
+              None. Use “This question is wrong” after answering one.
+            </ion-label>
           </ion-item>
         }
       </ion-list>
-      <ion-note class="credits">{{ attribution() }}</ion-note>
+      <ion-note class="credits">{{ attribution() }} Font: Nunito, SIL Open Font License.</ion-note>
     </ion-content>
   `,
   styles: `
@@ -76,7 +95,10 @@ import { GameService } from '../game/game.service';
 export class ProfilePage {
   private readonly game = inject(GameService);
 
+  private readonly feedback = inject(FeedbackService);
+
   protected readonly hidden = this.game.hidden;
+  protected readonly soundsOn = this.game.soundsOn;
   protected readonly attribution = this.game.attribution;
   protected readonly topicNames = computed(() => {
     const ids = this.game.interests();
@@ -89,5 +111,10 @@ export class ProfilePage {
 
   constructor() {
     void this.game.ready().catch(() => undefined);
+  }
+
+  protected async setSounds(on: boolean): Promise<void> {
+    await this.game.setSounds(on);
+    this.feedback.play('correct');
   }
 }

@@ -16,8 +16,18 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, close, closeCircle, flagOutline, refreshOutline } from 'ionicons/icons';
+import { FeedbackService } from '../core/feedback.service';
 import { difficultyLabel } from '../daily/play.page';
-import { GameService, PracticeAnswerResult, PracticeQuestionView, PracticeResult } from '../game/game.service';
+import {
+  GameService,
+  PracticeAnswerResult,
+  PracticeQuestionView,
+  PracticeResult,
+} from '../game/game.service';
+import { Confetti } from '../ui/confetti';
+import { Owl } from '../ui/owl';
+import { reaction } from '../ui/phrases';
+import { TopicIcon } from '../ui/topic-icon';
 
 type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'finished' | 'error';
 
@@ -37,6 +47,9 @@ type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'finished' | '
     IonItem,
     IonLabel,
     IonSpinner,
+    Confetti,
+    Owl,
+    TopicIcon,
   ],
   templateUrl: './practice-play.page.html',
   // The question and reveal look as they do in the Daily Challenge.
@@ -45,6 +58,7 @@ type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'finished' | '
 export class PracticePlayPage {
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
+  private readonly feedback = inject(FeedbackService);
 
   protected readonly phase = signal<Phase>('loading');
   protected readonly question = signal<PracticeQuestionView | null>(null);
@@ -54,10 +68,15 @@ export class PracticePlayPage {
   protected readonly flagged = signal(false);
   protected readonly chosen = signal<number | null>(null);
   protected readonly errorMessage = signal('');
-  protected readonly topicName = computed(() => {
+  protected readonly topic = computed(() => {
     const q = this.question();
-    return q ? (this.game.topic(q.topicId)?.name ?? '') : '';
+    return q ? this.game.topic(q.topicId) : undefined;
   });
+  protected readonly perfect = computed(() => {
+    const s = this.summary();
+    return !!s && s.correctCount === s.questionCount;
+  });
+  protected readonly reaction = reaction;
   protected readonly difficultyLabel = difficultyLabel;
 
   /** What Retry does after an error. */
@@ -82,6 +101,9 @@ export class PracticePlayPage {
         this.question.set(null);
         this.summary.set(next.result);
         this.phase.set('finished');
+        if (this.perfect()) {
+          this.feedback.play('celebrate');
+        }
       } else {
         this.summary.set(null);
         this.question.set(next.question);
@@ -99,9 +121,12 @@ export class PracticePlayPage {
     }
     this.phase.set('submitting');
     this.chosen.set(index);
+    this.feedback.play('tap');
     try {
-      this.answered.set(await this.game.answerPractice(question.slotIndex, index));
+      const result = await this.game.answerPractice(question.slotIndex, index);
+      this.answered.set(result);
       this.phase.set('revealed');
+      this.feedback.play(result.isCorrect ? 'correct' : 'wrong');
     } catch {
       this.fail('Couldn’t save your answer. Please try again.', () => this.answer(index));
     }

@@ -54,7 +54,11 @@ describe('GameService', () => {
     }
 
     const reopened = openApp();
-    expect(await reopened.today()).toMatchObject({ status: 'completed', score: 675, correctCount: 5 });
+    expect(await reopened.today()).toMatchObject({
+      status: 'completed',
+      score: 675,
+      correctCount: 5,
+    });
     expect((await reopened.result('2026-12-10'))?.slots).toHaveLength(5);
     expect(reopened.interests()).toEqual([1, 2]);
     expect(await reopened.nextQuestion()).toEqual({ kind: 'finished' });
@@ -130,7 +134,9 @@ describe('GameService', () => {
     expect(await next.practiceSummary()).toMatchObject({ dueCount: 1, dueByTopic: { 1: 1 } });
     await next.startPractice(null);
     const round = JSON.parse(store.saved!).practiceRound;
-    expect(round.slots.filter((s: { isReview: boolean }) => s.isReview)).toMatchObject([{ prompt: missed.prompt }]);
+    expect(round.slots.filter((s: { isReview: boolean }) => s.isReview)).toMatchObject([
+      { prompt: missed.prompt },
+    ]);
   });
 
   it('counts a daily question that timed out while the app was closed as a mistake', async () => {
@@ -165,7 +171,11 @@ describe('GameService', () => {
     await answerRight(game);
 
     const reopened = openApp();
-    expect((await reopened.practiceSummary()).unfinished).toEqual({ topicId: 1, answeredCount: 1, questionCount: 5 });
+    expect((await reopened.practiceSummary()).unfinished).toEqual({
+      topicId: 1,
+      answeredCount: 1,
+      questionCount: 5,
+    });
     for (let i = 1; i < 5; i++) {
       expect(await answerRight(reopened)).toBe(i);
     }
@@ -226,5 +236,24 @@ describe('GameService', () => {
 
     expect(store.aside).toBe('not json');
     expect(game.interests()).toEqual([1]);
+  });
+
+  it('remembers that sounds were switched off, and defaults to on for older saves', async () => {
+    store.saved = JSON.stringify({
+      version: 1,
+      interests: [1],
+      attempts: {},
+      seen: {},
+      hidden: [],
+    });
+    const game = openApp();
+    await game.ready();
+    expect(game.soundsOn()).toBe(true);
+
+    await game.setSounds(false);
+
+    const reopened = openApp();
+    await reopened.ready();
+    expect(reopened.soundsOn()).toBe(false);
   });
 });
