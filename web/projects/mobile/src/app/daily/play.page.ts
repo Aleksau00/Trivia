@@ -15,6 +15,7 @@ import {
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, close, closeCircle, flagOutline, timeOutline } from 'ionicons/icons';
 import { FeedbackService } from '../core/feedback.service';
+import { ReminderService } from '../core/reminder.service';
 import { AnswerResult, GameService, QuestionView } from '../game/game.service';
 import { Owl } from '../ui/owl';
 import { reaction } from '../ui/phrases';
@@ -53,6 +54,7 @@ export class PlayPage {
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
+  private readonly reminders = inject(ReminderService);
 
   protected readonly phase = signal<Phase>('loading');
   protected readonly question = signal<QuestionView | null>(null);
@@ -170,6 +172,10 @@ export class PlayPage {
       const result = await this.game.answer(question.date, question.slotIndex, choice);
       this.result.set(result);
       this.phase.set('revealed');
+      if (result.attemptFinished) {
+        // Today's reminder is no longer needed.
+        void this.reminders.sync();
+      }
       this.feedback.play(result.isCorrect ? 'correct' : 'wrong');
     } catch {
       this.unsaved = { question, choice };

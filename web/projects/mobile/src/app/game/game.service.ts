@@ -20,6 +20,7 @@ import {
   PracticeSlot,
   Progress,
   Question,
+  ReminderSettings,
   Topic,
 } from './model';
 import {
@@ -161,6 +162,7 @@ export class GameService {
   readonly hidden = signal<readonly HiddenQuestion[]>([]);
   readonly attribution = signal('');
   readonly soundsOn = signal(true);
+  readonly reminder = signal<ReminderSettings>(emptyProgress().reminder);
 
   /** Loads the questions and progress once. A failed load can be retried. */
   ready(): Promise<void> {
@@ -190,6 +192,13 @@ export class GameService {
     await this.ready();
     this.progress.soundsOn = on;
     this.soundsOn.set(on);
+    await this.save();
+  }
+
+  async setReminder(change: Partial<ReminderSettings>): Promise<void> {
+    await this.ready();
+    this.progress.reminder = { ...this.progress.reminder, ...change };
+    this.reminder.set(this.progress.reminder);
     await this.save();
   }
 
@@ -476,6 +485,7 @@ export class GameService {
     this.interests.set(this.progress.interests);
     this.hidden.set(this.progress.hidden);
     this.soundsOn.set(this.progress.soundsOn);
+    this.reminder.set(this.progress.reminder);
   }
 
   private async read(saved: string | null): Promise<Progress> {
