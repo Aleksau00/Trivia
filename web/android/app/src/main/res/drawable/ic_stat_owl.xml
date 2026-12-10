@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon: Hoot's head. Android uses only its shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M4,2L9,5Q12,4 15,5L20,2L19,8Q22,11 22,14Q22,22 12,22Q2,22 2,14Q2,11 5,8zM8,9a3.5,3.5 0,1 0,0.01 0zM16,9a3.5,3.5 0,1 0,0.01 0zM8,11a1.500,1.500 0,1 1,-0.01 0zM16,11a1.500,1.500 0,1 1,-0.01 0zM10.500,16h3L12,19z" />
+</vector>

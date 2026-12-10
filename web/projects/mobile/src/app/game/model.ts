@@ -1,3 +1,5 @@
+import { GAME_CONFIG } from './game-config';
+
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 export interface Topic {
@@ -115,6 +117,16 @@ export interface Progress {
   practiceXp: number;
   /** Sound effects and vibration. */
   soundsOn: boolean;
+  reminder: ReminderSettings;
+}
+
+/** The daily reminder (PRD §10). */
+export interface ReminderSettings {
+  enabled: boolean;
+  /** HH:mm, local time. */
+  time: string;
+  /** True once the player has been offered the reminder, so it isn't offered again (FR-N4). */
+  offered: boolean;
 }
 
 export function emptyProgress(): Progress {
@@ -130,5 +142,6 @@ export function emptyProgress(): Progress {
     practiceRoundsCompleted: 0,
     practiceXp: 0,
     soundsOn: true,
+    reminder: { enabled: false, time: GAME_CONFIG.notifications.reminderDefault, offered: false },
   };
 }

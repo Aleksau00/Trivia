@@ -240,7 +240,7 @@ Removed: the app is free and has no ads.
 - **FR-N2** A daily reminder at a time you choose (default 19:00), skipped if today's challenge is done.
 - **FR-N3** A streak-at-risk nudge at 21:00 when the streak is 2 or more and today's challenge isn't done.
 - **FR-N4** The app asks for notification permission after the first finished challenge, not on first launch.
-- **FR-N5** Notifications are rescheduled on app open, after the daily, and when settings change. Scheduling is inexact. At most 2 a day.
+- **FR-N5** Notifications are rescheduled on app open, after the daily, and when settings change. Scheduling is inexact. At most 2 a day. Reminders are scheduled 14 days ahead, so they stop if the app isn't opened for two weeks.
 
 ---
 
@@ -431,7 +431,7 @@ Focused developer-days with AI assistance.
 | M0 Foundations | The app shell talks to the API; migrations run; CI is green | Done |
 | M1 Playable daily | Admin CRUD and import; ≥ 100 reviewed questions; daily and quiz UI | Done (under PRD 1.1) |
 | **P1 On your phone** | §2.2 | **Current** |
-| M2 Habit loop | Streaks, XP, practice with mistake review and reminders work offline | Practice and mistake review built early, at the owner's request |
+| M2 Habit loop | Streaks, XP, practice with mistake review and reminders work offline | Practice, mistake review and the daily reminder (FR-N1, N2, N4, N5) built early, at the owner's request |
 | M3 Progress | Stats, mastery, achievements and share card | |
 | M4 Polish | Accessibility options; a progress backup can be saved and restored; no known bugs after a week of daily use | |
 
@@ -502,6 +502,7 @@ None required (§11.4).
 | `xp.levelStep` | 100 |
 | `notifications.reminderDefault` | 19:00 |
 | `notifications.atRiskTime` | 21:00 |
+| `notifications.daysScheduled` | 14 |
 
 ## Appendix C — Glossary
 | Term | Meaning |

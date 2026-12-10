@@ -21,6 +21,12 @@ export const GAME_CONFIG = {
     practicePerCorrect: 5,
     practicePerfectBonus: 5,
   },
+  notifications: {
+    /** The daily reminder's time until the player picks another, HH:mm. */
+    reminderDefault: '19:00',
+    /** How many days of reminders are scheduled each time the app is used. */
+    daysScheduled: 14,
+  },
   scoring: {
     basePoints: { easy: 50, medium: 100, hard: 150 } as Readonly<Record<Difficulty, number>>,
     /** Largest speed bonus, as a share of the base points. */

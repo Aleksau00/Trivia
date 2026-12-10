@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   IonButton,
@@ -15,6 +15,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { FeedbackService } from '../core/feedback.service';
+import { ReminderService } from '../core/reminder.service';
 import { checkmarkCircle, closeCircle, timeOutline } from 'ionicons/icons';
 import { localDate } from '../game/daily-engine';
 import { DailyResult, GameService, ResultSlot } from '../game/game.service';
@@ -71,6 +72,17 @@ import { difficultyLabel } from './play.page';
             {{ seconds(r.totalElapsedMs) }} s in total
           </p>
         </section>
+
+        @if (offerReminder()) {
+          <section class="offer" aria-labelledby="offer-title">
+            <h2 id="offer-title">Want a reminder tomorrow?</h2>
+            <p>I can give you a hoot at {{ reminderTime() }} if you haven’t played yet.</p>
+            <ion-button class="remind" (click)="remindMe()">Remind me</ion-button>
+            <ion-button class="no-thanks" fill="clear" (click)="noReminder()">No thanks</ion-button>
+          </section>
+        } @else if (reminderAnswer()) {
+          <p class="offer" role="status">{{ reminderAnswer() }}</p>
+        }
 
         <ion-list lines="none" class="dt-cards">
           @for (slot of r.slots; track slot.slotIndex) {
@@ -155,6 +167,17 @@ import { difficultyLabel } from './play.page';
       font-size: 1.25rem;
       font-weight: 600;
     }
+    .offer {
+      margin: 0 0 16px;
+      padding: 16px;
+      border-radius: var(--dt-radius-card);
+      background: var(--dt-card);
+      box-shadow: var(--dt-shadow-card);
+    }
+    .offer h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
     ion-list.dt-cards {
       padding: 0;
     }
@@ -177,6 +200,11 @@ export class ResultPage {
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
+  private readonly reminders = inject(ReminderService);
+
+  /** Offered once, after a finished challenge (FR-N4). */
+  protected readonly offerReminder = computed(() => !this.game.reminder().offered);
+  protected readonly reminderAnswer = signal('');
 
   /** A local date (yyyy-MM-dd) or "today"; bound from the route. */
   readonly date = input.required<string>();
@@ -187,6 +215,23 @@ export class ResultPage {
 
   constructor() {
     addIcons({ checkmarkCircle, closeCircle, timeOutline });
+  }
+
+  protected reminderTime(): string {
+    return this.game.reminder().time;
+  }
+
+  protected async remindMe(): Promise<void> {
+    const on = await this.reminders.enable();
+    this.reminderAnswer.set(
+      on
+        ? 'Reminder on. You can change the time in Profile.'
+        : 'Notifications are blocked. Allow them in your phone’s settings, then turn the reminder on in Profile.',
+    );
+  }
+
+  protected async noReminder(): Promise<void> {
+    await this.reminders.disable();
   }
 
   ionViewWillEnter(): void {
