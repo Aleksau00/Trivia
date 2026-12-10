@@ -1,5 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { addIcons } from 'ionicons';
+import { checkmark, close } from 'ionicons/icons';
 import {
   IonButton,
   IonCard,
@@ -9,12 +11,15 @@ import {
   IonCardTitle,
   IonContent,
   IonHeader,
+  IonIcon,
   IonSpinner,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 import { NoQuestionsError } from '../game/daily-engine';
 import { GameService, TodaySummary } from '../game/game.service';
+import { NightSky } from '../ui/night-sky';
+import { Owl, OwlPose } from '../ui/owl';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -32,7 +37,10 @@ type LoadState = 'loading' | 'ready' | 'error';
     IonCardSubtitle,
     IonCardContent,
     IonSpinner,
+    IonIcon,
     IonButton,
+    Owl,
+    NightSky,
   ],
   templateUrl: './today.page.html',
   styleUrl: './today.page.scss',
@@ -45,6 +53,34 @@ export class TodayPage {
   protected readonly today = signal<TodaySummary | null>(null);
   protected readonly message = signal('');
   protected readonly starting = signal(false);
+  protected readonly owl = computed<{ pose: OwlPose; says: string }>(() => {
+    if (this.state() === 'error') {
+      return { pose: 'oops', says: 'Owl-ps, something broke.' };
+    }
+    switch (this.today()?.status) {
+      case 'notStarted':
+        return { pose: 'waving', says: 'Ready for today’s five?' };
+      case 'inProgress':
+        return { pose: 'thinking', says: 'Let’s finish this one!' };
+      case 'completed':
+      case 'incomplete':
+        return { pose: 'sleepy', says: 'All done! See you tomorrow.' };
+      default:
+        return { pose: 'idle', says: '' };
+    }
+  });
+
+  protected readonly date = computed(() => {
+    const iso = this.today()?.date;
+    return iso
+      ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+      : '';
+  });
+  protected readonly markLabels = { right: 'correct', wrong: 'wrong', open: 'not answered' };
+
+  constructor() {
+    addIcons({ checkmark, close });
+  }
 
   /** Ionic calls this each time the tab is shown, so the card is fresh after playing. */
   ionViewWillEnter(): void {

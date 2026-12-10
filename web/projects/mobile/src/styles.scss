@@ -1,2 +1,147 @@
-// Ionic's core and utility CSS are listed in angular.json ("styles"); this file holds app-wide styles.
+// Ionic's core and utility CSS are listed in angular.json ("styles"); this file holds app-wide styles
+// (docs/design.md). The font is bundled, so the app stays offline.
+@use '@fontsource-variable/nunito/index.css';
 @use './theme/variables';
+
+// Speckled paper behind every screen.
+ion-content::part(background) {
+  background-image: radial-gradient(var(--dt-speckle) 2px, transparent 2.5px);
+  background-size: 22px 22px;
+}
+
+ion-title {
+  font-weight: 800;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+}
+
+ion-header.header-md {
+  box-shadow: none;
+}
+
+ion-card {
+  border-radius: var(--dt-radius-card);
+  box-shadow: var(--dt-shadow-card);
+}
+
+// Chunky, pressable buttons.
+ion-button {
+  --border-radius: var(--dt-radius-button);
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+ion-button.button-solid {
+  min-height: 48px;
+  --box-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+  margin-bottom: 8px;
+  transition: transform var(--dt-motion-tap) var(--dt-ease-spring);
+
+  &.ion-activated {
+    transform: translateY(3px) scale(0.98);
+    --box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+  }
+}
+
+// A list whose rows are separate rounded cards.
+ion-list.dt-cards {
+  background: transparent;
+  padding: 0 12px;
+
+  ion-item {
+    --border-radius: var(--dt-radius-button);
+    --inner-border-width: 0;
+    --border-width: 0;
+    margin-bottom: 10px;
+    border-radius: var(--dt-radius-button);
+    box-shadow: var(--dt-shadow-card);
+  }
+
+  ion-list-header {
+    font-weight: 800;
+  }
+}
+
+// Motion. Only transform and opacity move, so it stays smooth on a phone.
+@keyframes dt-pop {
+  40% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes dt-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes dt-bounce-in {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes dt-slide-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes dt-pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.dt-slide-up {
+  animation: dt-slide-up var(--dt-motion-enter) ease-out both;
+}
+
+.dt-bounce-in {
+  animation: dt-bounce-in var(--dt-motion-enter) var(--dt-ease-spring) both;
+}
+
+// Reduced motion (PRD §12.5): the same animations become plain fades.
+@media (prefers-reduced-motion: reduce) {
+  @keyframes dt-pop {
+    from {
+      opacity: 0.6;
+    }
+  }
+  @keyframes dt-shake {
+    from {
+      opacity: 0.6;
+    }
+  }
+  @keyframes dt-bounce-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes dt-slide-up {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes dt-pulse {
+    50% {
+      opacity: 0.6;
+    }
+  }
+
+  ion-button.button-solid.ion-activated {
+    transform: none;
+  }
+}

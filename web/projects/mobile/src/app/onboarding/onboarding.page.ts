@@ -15,7 +15,10 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, ellipseOutline } from 'ionicons/icons';
+import { FeedbackService } from '../core/feedback.service';
 import { GameService } from '../game/game.service';
+import { Owl } from '../ui/owl';
+import { TopicIcon } from '../ui/topic-icon';
 
 /**
  * Topic picker (PRD FR-T1, §12.3). First launch: welcome, pick topics, how the daily works, then play.
@@ -35,6 +38,8 @@ import { GameService } from '../game/game.service';
     IonIcon,
     IonNote,
     IonSpinner,
+    Owl,
+    TopicIcon,
   ],
   template: `
     <ion-header>
@@ -50,6 +55,7 @@ import { GameService } from '../game/game.service';
 
     <ion-content class="ion-padding">
       @if (!editing) {
+        <dt-owl class="dt-bounce-in" pose="waving" says="Hi, I’m Hoot!" />
         <h1 class="intro">Pick the topics you love</h1>
       }
       <p class="hint">Choose at least one. Three or more keep your daily varied.</p>
@@ -71,8 +77,12 @@ import { GameService } from '../game/game.service';
               [style.--accent]="topic.accentColor"
               (click)="toggle(topic.id)"
             >
-              <ion-icon [name]="selected().has(topic.id) ? 'checkmark-circle' : 'ellipse-outline'" aria-hidden="true" />
-              <span>{{ topic.name }}</span>
+              <dt-topic-icon [topic]="topic" />
+              <span class="name">{{ topic.name }}</span>
+              <ion-icon
+                [name]="selected().has(topic.id) ? 'checkmark-circle' : 'ellipse-outline'"
+                aria-hidden="true"
+              />
             </button>
           }
         </div>
@@ -93,7 +103,9 @@ import { GameService } from '../game/game.service';
     <ion-footer>
       <ion-toolbar class="ion-padding-horizontal">
         @if (saveError()) {
-          <ion-note color="danger" role="alert">Couldn't save your topics. Please try again.</ion-note>
+          <ion-note color="danger" role="alert"
+            >Couldn't save your topics. Please try again.</ion-note
+          >
         }
         <ion-button expand="block" [disabled]="selected().size === 0 || saving()" (click)="save()">
           {{ editing ? 'Save topics' : selectedLabel() }}
@@ -103,7 +115,7 @@ import { GameService } from '../game/game.service';
   `,
   styles: `
     .intro {
-      margin-top: 0;
+      margin-top: 12px;
       font-size: 1.5rem;
     }
     .hint {
@@ -118,30 +130,40 @@ import { GameService } from '../game/game.service';
       gap: 12px;
     }
     .topic {
+      position: relative;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 8px;
-      min-height: 56px;
+      min-height: 104px;
       padding: 12px;
-      border-radius: 14px;
-      border: 2px solid var(--ion-color-light-shade);
-      background: var(--ion-background-color);
+      border-radius: var(--dt-radius-card);
+      border: 3px solid var(--dt-edge);
+      border-bottom-width: 6px;
+      background: var(--dt-card);
       color: var(--ion-text-color);
       font: inherit;
-      font-weight: 600;
+      font-weight: 800;
       text-align: start;
+      transition: transform var(--dt-motion-tap) var(--dt-ease-spring);
     }
-    .topic ion-icon {
-      flex: none;
-      font-size: 1.4rem;
+    .topic:active {
+      transform: scale(0.95);
+    }
+    .topic > ion-icon {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 1.5rem;
       color: var(--ion-color-medium);
     }
     .topic.selected {
       border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      background: color-mix(in srgb, var(--accent) 16%, var(--dt-card));
+      animation: dt-pop var(--dt-motion-enter) var(--dt-ease-spring);
     }
-    .topic.selected ion-icon {
-      color: var(--accent);
+    .topic.selected > ion-icon {
+      color: var(--ion-text-color);
     }
     .how h2 {
       font-size: 1.1rem;
@@ -149,13 +171,14 @@ import { GameService } from '../game/game.service';
     }
     .how ul {
       padding-inline-start: 20px;
-      color: var(--ion-color-step-600, var(--ion-color-medium));
+      color: var(--ion-color-medium);
     }
   `,
 })
 export class OnboardingPage {
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
+  private readonly feedback = inject(FeedbackService);
 
   protected readonly editing = inject(ActivatedRoute).snapshot.queryParamMap.has('edit');
   protected readonly topics = this.game.topics;
@@ -164,7 +187,9 @@ export class OnboardingPage {
   protected readonly saving = signal(false);
   protected readonly saveError = signal(false);
   protected readonly selectedLabel = computed(() =>
-    this.selected().size === 0 ? 'Pick at least one topic' : `Continue with ${this.selected().size}`,
+    this.selected().size === 0
+      ? 'Pick at least one topic'
+      : `Continue with ${this.selected().size}`,
   );
 
   constructor() {
@@ -185,6 +210,7 @@ export class OnboardingPage {
   }
 
   protected toggle(topicId: number): void {
+    this.feedback.play('tap');
     this.selected.update((current) => {
       const next = new Set(current);
       if (!next.delete(topicId)) {
@@ -199,7 +225,9 @@ export class OnboardingPage {
     this.saveError.set(false);
     try {
       await this.game.saveInterests([...this.selected()]);
-      await this.router.navigateByUrl(this.editing ? '/tabs/profile' : '/tabs/today', { replaceUrl: true });
+      await this.router.navigateByUrl(this.editing ? '/tabs/profile' : '/tabs/today', {
+        replaceUrl: true,
+      });
     } catch {
       this.saveError.set(true);
     } finally {

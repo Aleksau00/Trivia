@@ -1,22 +1,39 @@
-// Daily Trivia theme: playful and bright (PRD §12.4). Light and dark follow the system setting.
-// Generate full Ionic color steps with https://ionicframework.com/docs/theming/color-generator when tuning.
+// Daily Trivia theme: fun and colorful (docs/design.md). Light and dark follow the system setting.
+// Components use these variables and never hard-code a color.
 
 :root {
-  --ion-color-primary: #6c4cf5;
-  --ion-color-primary-rgb: 108, 76, 245;
+  --ion-color-primary: #5b3bd6;
+  --ion-color-primary-rgb: 91, 59, 214;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #5f43d8;
-  --ion-color-primary-tint: #7b5ef6;
+  --ion-color-primary-shade: #43279f;
+  --ion-color-primary-tint: #6b4fda;
 
   --ion-color-secondary: #ff8a3d;
   --ion-color-secondary-rgb: 255, 138, 61;
-  --ion-color-secondary-contrast: #000000;
-  --ion-color-secondary-contrast-rgb: 0, 0, 0;
-  --ion-color-secondary-shade: #e07936;
+  --ion-color-secondary-contrast: #1f1a36;
+  --ion-color-secondary-contrast-rgb: 31, 26, 54;
+  --ion-color-secondary-shade: #9c4308;
   --ion-color-secondary-tint: #ff9650;
 
-  --ion-font-family: 'Nunito', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --ion-color-success: #126b36;
+  --ion-color-success-rgb: 18, 107, 54;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #0f6231;
+  --ion-color-success-tint: #2c8750;
+
+  --ion-color-danger: #c22a45;
+  --ion-color-danger-rgb: 194, 42, 69;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #9f2138;
+  --ion-color-danger-tint: #c83f58;
+
+  --ion-color-medium: #6a5568;
+  --ion-color-medium-rgb: 106, 85, 104;
+
+  --ion-font-family: 'Nunito Variable', 'Segoe UI', Roboto, system-ui, sans-serif;
 
   // Topic accent colors (also served by the API as TopicDto.accentColor).
   --dt-topic-science: #2f80ed;
@@ -27,8 +44,100 @@
   --dt-topic-sports: #f59e0b;
   --dt-topic-nature-animals: #5da832;
   --dt-topic-technology: #7c5cfa;
+
+  // The big cards are a night sky for the owl: flat colors, no gradients.
+  --dt-night: #2c1f55;
+  --dt-night-hill: #3d2b70;
+  --dt-night-ground: #4b3585;
+  --dt-on-night: #fff6e4;
+  --dt-moon: #ffd166;
+
+  // Shape.
+  --dt-radius-card: 20px;
+  --dt-radius-button: 16px;
+  --dt-radius-pill: 999px;
+  --dt-shadow-card: 0 4px 0 rgba(120, 78, 20, 0.12);
+
+  // Motion.
+  --dt-motion-tap: 180ms;
+  --dt-motion-enter: 320ms;
+  --dt-motion-celebrate: 1200ms;
+  --dt-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  // The owl.
+  --dt-owl-body: #7a5cf7;
+  --dt-owl-wing: #5a3ddb;
+  --dt-owl-belly: #d9cfff;
+  --dt-owl-outline: #2e1d78;
+  --dt-owl-beak: #ff8a3d;
+  --dt-owl-eye: #ffffff;
+  --dt-owl-pupil: #1f1a36;
 }
 
-ion-card {
-  border-radius: 20px;
+// Surfaces. The extra selectors match the specificity of Ionic's palettes.
+:root,
+:root.ios,
+:root.md {
+  --ion-background-color: #fbe9c8;
+  --ion-background-color-rgb: 251, 233, 200;
+  --ion-text-color: #2a1b3d;
+  --ion-text-color-rgb: 42, 27, 61;
+  --ion-toolbar-background: #fbe9c8;
+  --ion-tab-bar-background: #fff6e4;
+  --ion-item-background: #fff6e4;
+  --ion-card-background: #fff6e4;
+  --dt-card: #fff6e4;
+  --dt-edge: #e6c78f;
+  --dt-speckle: rgba(156, 98, 14, 0.13);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ion-color-primary: #a893ff;
+    --ion-color-primary-rgb: 168, 147, 255;
+    --ion-color-primary-contrast: #16102e;
+    --ion-color-primary-contrast-rgb: 22, 16, 46;
+    --ion-color-primary-shade: #7a62dc;
+    --ion-color-primary-tint: #b19eff;
+
+    --ion-color-secondary-shade: #ffab74;
+
+    --ion-color-success: #5fd98c;
+    --ion-color-success-rgb: 95, 217, 140;
+    --ion-color-success-contrast: #07240f;
+    --ion-color-success-contrast-rgb: 7, 36, 15;
+    --ion-color-success-shade: #8ae6ac;
+    --ion-color-success-tint: #6fdd98;
+
+    --ion-color-danger: #ff8597;
+    --ion-color-danger-rgb: 255, 133, 151;
+    --ion-color-danger-contrast: #33060e;
+    --ion-color-danger-contrast-rgb: 51, 6, 14;
+    --ion-color-danger-shade: #ffa5b2;
+    --ion-color-danger-tint: #ff91a1;
+
+    --ion-color-medium: #b4aed2;
+    --ion-color-medium-rgb: 180, 174, 210;
+
+    --dt-shadow-card: 0 4px 0 rgba(0, 0, 0, 0.35);
+    --dt-night: #33245f;
+    --dt-night-hill: #443078;
+    --dt-night-ground: #533b8e;
+  }
+
+  :root,
+  :root.ios,
+  :root.md {
+    --ion-background-color: #151029;
+    --ion-background-color-rgb: 21, 16, 41;
+    --ion-text-color: #f4f1ff;
+    --ion-text-color-rgb: 244, 241, 255;
+    --ion-toolbar-background: #151029;
+    --ion-tab-bar-background: #221b3f;
+    --ion-item-background: #221b3f;
+    --ion-card-background: #221b3f;
+    --dt-card: #221b3f;
+    --dt-edge: #40356b;
+    --dt-speckle: rgba(255, 214, 140, 0.07);
+  }
 }

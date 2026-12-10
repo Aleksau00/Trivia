@@ -312,7 +312,7 @@ Runs on the PC only.
 Pick topics, read three lines on how it works, play. The first question is less than a minute from first launch.
 
 ### 12.4 Visual direction
-Fun and colourful: rounded cards, bold type, one accent color per topic, light and dark modes following the system. Animations, sounds, haptics and an owl mascot arrive in M4 (ADR 0006). The rules are in [docs/design.md](docs/design.md).
+Fun and colourful: rounded cards, bold type, one accent color per topic, light and dark modes following the system. Animations, sounds, haptics and an owl mascot, built ahead of the rest of M4 (ADR 0006, ADR 0007). The rules are in [docs/design.md](docs/design.md).
 
 ### 12.5 Accessibility
 - WCAG 2.2 AA contrast, support for Android font scaling, and TalkBack labels on every control.

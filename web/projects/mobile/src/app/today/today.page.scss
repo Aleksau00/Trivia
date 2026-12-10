@@ -1,13 +1,93 @@
-.daily-card {
-  --background: linear-gradient(135deg, var(--ion-color-primary), var(--ion-color-secondary));
-  --color: #fff;
+.greeting {
+  justify-content: center;
+  // The speech bubble stays clear of the card.
+  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+  // Hoot perches on the card.
+  margin: 8px 0 -26px;
+}
 
-  ion-card-title,
-  ion-card-subtitle {
-    color: #fff;
+.daily-card {
+  --background: var(--dt-night);
+  --color: var(--dt-on-night);
+  position: relative;
+  margin-inline: 0;
+  padding: 12px 4px 44px;
+
+  ion-card-header,
+  ion-card-content {
+    position: relative;
   }
 
+  ion-card-subtitle {
+    color: var(--dt-moon);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  ion-card-title,
   ion-spinner {
-    color: #fff;
+    color: var(--dt-on-night);
+  }
+
+  ion-card-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-top: 12px;
+  }
+
+  .date {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  ion-button {
+    margin-top: 16px;
+    font-size: 1.05rem;
+  }
+}
+
+// The five questions as stepping stones.
+.trail {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 16px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px dashed var(--dt-moon);
+    color: var(--dt-moon);
+    font-weight: 800;
+    font-size: 1.1rem;
+
+    // Every other stone sits a little lower.
+    &:nth-child(even) {
+      transform: translateY(8px);
+    }
+  }
+
+  li.right,
+  li.wrong {
+    border-style: solid;
+    font-size: 1.5rem;
+  }
+
+  li.right {
+    background: var(--dt-moon);
+    color: var(--dt-night);
+  }
+
+  li.wrong {
+    border-color: var(--dt-on-night);
+    color: var(--dt-on-night);
   }
 }

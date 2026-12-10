@@ -15,9 +15,11 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { playCircleOutline, refreshOutline, shuffleOutline } from 'ionicons/icons';
+import { playCircleOutline, refreshOutline } from 'ionicons/icons';
 import { NoQuestionsError } from '../game/daily-engine';
 import { GameService, PracticeSummary } from '../game/game.service';
+import { Owl } from '../ui/owl';
+import { TopicIcon } from '../ui/topic-icon';
 
 /** Practice tab: start "My mix" or one topic, and see how many mistakes are due for review (PRD §12.1). */
 @Component({
@@ -35,6 +37,8 @@ import { GameService, PracticeSummary } from '../game/game.service';
     IonIcon,
     IonButton,
     IonSpinner,
+    Owl,
+    TopicIcon,
   ],
   template: `
     <ion-header [translucent]="true">
@@ -45,6 +49,10 @@ import { GameService, PracticeSummary } from '../game/game.service';
     <ion-content [fullscreen]="true">
       @if (summary(); as s) {
         <div class="intro">
+          <dt-owl
+            [pose]="s.dueCount === 0 ? 'happy' : 'thinking'"
+            says="No timer here. Take it easy!"
+          />
           <p>Rounds of 5 questions with no timer. Play as many as you like.</p>
           <p class="due" data-testid="due-count">
             <ion-icon name="refresh-outline" aria-hidden="true" />
@@ -60,13 +68,21 @@ import { GameService, PracticeSummary } from '../game/game.service';
           <p class="problem" role="alert">{{ message() }}</p>
         }
 
-        <ion-list lines="full">
+        <ion-list lines="none" class="dt-cards">
           @if (s.unfinished; as round) {
             <ion-item button class="continue" [disabled]="starting()" (click)="resume()">
-              <ion-icon slot="start" name="play-circle-outline" color="primary" aria-hidden="true" />
+              <ion-icon
+                slot="start"
+                name="play-circle-outline"
+                color="primary"
+                aria-hidden="true"
+              />
               <ion-label class="ion-text-wrap">
                 <h2>Continue your round</h2>
-                <p>{{ roundName(round.topicId) }} · {{ round.answeredCount }} of {{ round.questionCount }} answered</p>
+                <p>
+                  {{ roundName(round.topicId) }} · {{ round.answeredCount }} of
+                  {{ round.questionCount }} answered
+                </p>
               </ion-label>
             </ion-item>
           }
@@ -75,7 +91,7 @@ import { GameService, PracticeSummary } from '../game/game.service';
             <ion-label>Start a new round</ion-label>
           </ion-list-header>
           <ion-item button class="mix" [disabled]="starting()" (click)="start(null)">
-            <ion-icon slot="start" name="shuffle-outline" aria-hidden="true" />
+            <dt-topic-icon slot="start" />
             <ion-label class="ion-text-wrap">
               <h2>My mix</h2>
               <p>All your topics</p>
@@ -83,8 +99,10 @@ import { GameService, PracticeSummary } from '../game/game.service';
           </ion-item>
           @for (topic of topics(); track topic.id) {
             <ion-item button class="topic" [disabled]="starting()" (click)="start(topic.id)">
-              <span slot="start" class="dot" [style.background]="topic.accentColor" aria-hidden="true"></span>
-              <ion-label class="ion-text-wrap">{{ topic.name }}</ion-label>
+              <dt-topic-icon slot="start" [topic]="topic" />
+              <ion-label class="ion-text-wrap"
+                ><h2>{{ topic.name }}</h2></ion-label
+              >
               @if (s.dueByTopic[topic.id]; as due) {
                 <ion-note slot="end">{{ due }} to review</ion-note>
               }
@@ -115,11 +133,11 @@ import { GameService, PracticeSummary } from '../game/game.service';
       margin: 0 16px 8px;
       color: var(--ion-color-danger);
     }
-    .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      margin-inline: 5px 21px;
+    dt-topic-icon {
+      margin-inline-end: 14px;
+    }
+    h2 {
+      font-weight: 800;
     }
   `,
 })
@@ -131,10 +149,12 @@ export class PracticePage {
   protected readonly failed = signal(false);
   protected readonly starting = signal(false);
   protected readonly message = signal('');
-  protected readonly topics = computed(() => this.game.topics().filter((t) => this.game.interests().includes(t.id)));
+  protected readonly topics = computed(() =>
+    this.game.topics().filter((t) => this.game.interests().includes(t.id)),
+  );
 
   constructor() {
-    addIcons({ playCircleOutline, refreshOutline, shuffleOutline });
+    addIcons({ playCircleOutline, refreshOutline });
   }
 
   /** Ionic calls this each time the tab is shown, so the counts are fresh after playing. */

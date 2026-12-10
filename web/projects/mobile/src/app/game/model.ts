@@ -113,6 +113,8 @@ export interface Progress {
   practiceRound: PracticeRound | null;
   practiceRoundsCompleted: number;
   practiceXp: number;
+  /** Sound effects and vibration. */
+  soundsOn: boolean;
 }
 
 export function emptyProgress(): Progress {
@@ -127,5 +129,6 @@ export function emptyProgress(): Progress {
     practiceRound: null,
     practiceRoundsCompleted: 0,
     practiceXp: 0,
+    soundsOn: true,
   };
 }

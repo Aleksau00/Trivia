@@ -42,6 +42,8 @@ export interface TodaySummary {
   score: number;
   correctCount: number;
   maxScore: number;
+  /** How each question went, in order. */
+  marks: ('right' | 'wrong' | 'open')[];
 }
 
 export interface QuestionView {
@@ -56,7 +58,8 @@ export interface QuestionView {
   remainingMs: number;
 }
 
-export type NextQuestion = { kind: 'question'; question: QuestionView } | { kind: 'notStarted' } | { kind: 'finished' };
+export type NextQuestion =
+  { kind: 'question'; question: QuestionView } | { kind: 'notStarted' } | { kind: 'finished' };
 
 export interface AnswerResult {
   isCorrect: boolean;
@@ -157,6 +160,7 @@ export class GameService {
   readonly interests = signal<readonly number[]>([]);
   readonly hidden = signal<readonly HiddenQuestion[]>([]);
   readonly attribution = signal('');
+  readonly soundsOn = signal(true);
 
   /** Loads the questions and progress once. A failed load can be retried. */
   ready(): Promise<void> {
@@ -182,6 +186,13 @@ export class GameService {
     await this.save();
   }
 
+  async setSounds(on: boolean): Promise<void> {
+    await this.ready();
+    this.progress.soundsOn = on;
+    this.soundsOn.set(on);
+    await this.save();
+  }
+
   async today(): Promise<TodaySummary> {
     await this.ready();
     const date = localDate();
@@ -194,6 +205,10 @@ export class GameService {
       score: attempt ? score(attempt) : 0,
       correctCount: attempt ? correctCount(attempt) : 0,
       maxScore: maxScore(),
+      marks: GAME_CONFIG.daily.slots.map((_, i) => {
+        const answer = attempt?.slots[i]?.answer;
+        return answer ? (answer.isCorrect ? 'right' : 'wrong') : 'open';
+      }),
     };
   }
 
@@ -338,7 +353,13 @@ export class GameService {
     await this.ready();
     const date = localDate();
     await this.current(date);
-    this.progress.practiceRound = composePractice(this.questions, this.progress, topicId, date, Math.random);
+    this.progress.practiceRound = composePractice(
+      this.questions,
+      this.progress,
+      topicId,
+      date,
+      Math.random,
+    );
     await this.save();
   }
 
@@ -454,6 +475,7 @@ export class GameService {
     this.attribution.set(bank.attribution);
     this.interests.set(this.progress.interests);
     this.hidden.set(this.progress.hidden);
+    this.soundsOn.set(this.progress.soundsOn);
   }
 
   private async read(saved: string | null): Promise<Progress> {
