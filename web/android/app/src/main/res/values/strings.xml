@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Daily Trivia</string>
-    <string name="title_activity_main">Daily Trivia</string>
+    <string name="app_name">Kvizu</string>
+    <string name="title_activity_main">Kvizu</string>
     <string name="package_name">com.dailytrivia.app</string>
     <string name="custom_url_scheme">com.dailytrivia.app</string>
 </resources>

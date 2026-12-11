@@ -1,6 +1,6 @@
 # Design guide
 
-How Daily Trivia looks, moves and sounds. Follow it for every screen and component in the mobile app. Where it conflicts with accessibility (PRD §12.5), accessibility wins.
+How Kvizu looks, moves and sounds. Follow it for every screen and component in the mobile app. Where it conflicts with accessibility (PRD §12.5), accessibility wins.
 
 ## 1. Feel
 

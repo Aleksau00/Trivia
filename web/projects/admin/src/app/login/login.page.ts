@@ -10,7 +10,7 @@ import { AdminSession } from '../core/admin-session';
   imports: [FormsModule],
   template: `
     <main class="login">
-      <h1>Daily Trivia · Admin</h1>
+      <h1>Kvizu · Admin</h1>
       @if (expired) {
         <p class="note">Your session ended. Please sign in again.</p>
       }

@@ -200,7 +200,7 @@ export class ProfilePage {
 
   protected async saveBackup(): Promise<void> {
     const saved = await this.sharing.file(
-      `daily-trivia-backup-${localDate()}.json`,
+      `kvizu-backup-${localDate()}.json`,
       await this.game.backup(),
     );
     this.backupNote.set(saved ? '' : 'The backup wasn’t saved.');
@@ -213,7 +213,7 @@ export class ProfilePage {
       return;
     }
     const restored = await this.game.restore(await file.text());
-    this.backupNote.set(restored ? 'Progress restored.' : 'That file isn’t a Daily Trivia backup.');
+    this.backupNote.set(restored ? 'Progress restored.' : 'That file isn’t a Kvizu backup.');
     await this.reminders.sync();
   }
 

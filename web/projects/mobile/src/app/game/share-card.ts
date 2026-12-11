@@ -9,7 +9,7 @@ export function shareCard(result: DailyResult): string {
   });
   const seconds = Math.round(result.totalElapsedMs / 1000);
   const lines = [
-    `Daily Trivia · ${date.replace(',', '')}`,
+    `Kvizu · ${date.replace(',', '')}`,
     `${result.score} pts · ${result.correctCount}/${result.questionCount} · ${seconds}s`,
     result.slots.map((s) => (s.isCorrect ? '🟩' : '🟥')).join(''),
     result.slots.map((s) => s.difficulty.charAt(0).toUpperCase()).join('  '),

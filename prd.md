@@ -1,13 +1,15 @@
-# Daily Trivia — Product Requirements Document
+# Kvizu — Product Requirements Document
 
 | | |
 |---|---|
-| **Product** | Daily Trivia |
+| **Product** | Kvizu |
 | **Version** | 2.0 (a personal, offline app; see ADR 0004) |
 | **Date** | 10 December 2026 |
 | **Owner** | One person, who is also the only player |
 | **Platform** | Android, installed from an APK file |
 | **Stack** | Angular 22 + Ionic 9 + Capacitor 9 on the phone · .NET 10 and PostgreSQL on the PC, for content only |
+
+**The project was closed on 11 December 2026 (ADR 0009).** Milestones P1 to M4 are built. Serbian (M5) was planned but not built.
 
 Version 1.1 described a public product with a server, accounts, leaderboards and ads. Version 2.0 replaces it with an app for its owner's phone that costs nothing to run. Section numbers are unchanged so existing references still work; removed sections say so. Functional requirements carry IDs (e.g. `FR-D3`) so tasks and tests can reference them. IDs of removed requirements are not reused.
 
@@ -15,7 +17,7 @@ Version 1.1 described a public product with a server, accounts, leaderboards and
 
 ## 1. Summary
 
-Daily Trivia turns "learn something new every day" into a two-minute habit. Once per day the app offers a **Daily Challenge**: 5 timed questions that ramp from easy to hard, drawn **only from the topics you chose**. Every answer reveals a short explanation where one exists, so even a wrong answer teaches something.
+Kvizu turns "learn something new every day" into a two-minute habit. Once per day the app offers a **Daily Challenge**: 5 timed questions that ramp from easy to hard, drawn **only from the topics you chose**. Every answer reveals a short explanation where one exists, so even a wrong answer teaches something.
 
 The app works **entirely on the phone**: the questions ship inside it, progress is stored on the device, and it needs no network, account or server.
 
@@ -83,7 +85,7 @@ Because the player is also the curator, **reviewing a question spoils it**. Noth
 |---|---|---|
 | Daily Challenge | 5 questions, timed, easy→hard, from your topics | |
 | Practice | Untimed rounds with mistake review (M2) | Daily limits |
-| Question formats | Multiple choice, true/false | Image questions (could be added later) |
+| Question formats | Multiple choice, true/false | Image questions (ADR 0009) |
 | Learning | Explanation after every answer, "This question is wrong" | |
 | Progression | Streak with freezes, XP and levels, topic mastery, achievements (M2–M3) | |
 | Sharing | Spoiler-free text card (M3) | Leaderboards, versus |
@@ -215,7 +217,7 @@ Removed: there is one player.
 ### 7.2 Share card (M3)
 - **FR-SH1** After the Daily Challenge, **Share** opens the Android share sheet with a spoiler-free text card, with no question text or answers:
 ```
-Daily Trivia · Thu 10 Dec
+Kvizu · Thu 10 Dec
 540 pts · 4/5 · 41s
 🟩🟩🟩🟥🟩
 E  E  M  M  H
@@ -444,7 +446,7 @@ Focused developer-days with AI assistance.
 | M2 Habit loop | Streaks, XP, practice with mistake review and reminders work offline Built |
 | M3 Progress | Stats, mastery, achievements and share card | Built |
 | M4 Polish | Accessibility options; a progress backup can be saved and restored; no known bugs after a week of daily use | Built; the week of daily use is still to come |
-| M5 Serbian | Every screen and a full daily with explanations work in Serbian; switching language keeps progress | |
+| M5 Serbian | Every screen and a full daily with explanations work in Serbian; switching language keeps progress | Not built (ADR 0009) |
 
 ### 17.3 Cut-line
 If it's more than wanted, stop after any milestone: each leaves a working app.
@@ -476,8 +478,8 @@ None required (§11.4).
 ## 20. Open questions
 | # | Question | Decide by |
 |---|---|---|
-| O1 | App name and icon | M4 |
-| O2 | Whether image questions are worth adding | After M3 |
+| O1 | App name and icon | Decided: **Kvizu**, with Hoot the owl as the icon (ADR 0009) |
+| O2 | Whether image questions are worth adding | Decided: no (ADR 0009) |
 
 ---
 

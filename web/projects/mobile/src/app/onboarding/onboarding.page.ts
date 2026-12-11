@@ -49,7 +49,7 @@ import { TopicIcon } from '../ui/topic-icon';
             <ion-back-button defaultHref="/tabs/profile" />
           </ion-buttons>
         }
-        <ion-title>{{ editing ? 'Your topics' : 'Welcome to Daily Trivia' }}</ion-title>
+        <ion-title>{{ editing ? 'Your topics' : 'Welcome to Kvizu' }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
