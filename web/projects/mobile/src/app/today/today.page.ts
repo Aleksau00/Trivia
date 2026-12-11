@@ -20,6 +20,7 @@ import { NoQuestionsError } from '../game/daily-engine';
 import { GameService, TodaySummary } from '../game/game.service';
 import { NightSky } from '../ui/night-sky';
 import { Owl, OwlPose } from '../ui/owl';
+import { dateLocale, plural, tr } from '../core/i18n';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -47,6 +48,8 @@ type LoadState = 'loading' | 'ready' | 'error';
   styleUrl: './today.page.scss',
 })
 export class TodayPage {
+  protected readonly tr = tr;
+  protected readonly plural = plural;
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
 
@@ -56,16 +59,16 @@ export class TodayPage {
   protected readonly starting = signal(false);
   protected readonly owl = computed<{ pose: OwlPose; says: string }>(() => {
     if (this.state() === 'error') {
-      return { pose: 'oops', says: 'Owl-ps, something broke.' };
+      return { pose: 'oops', says: tr('Owl-ps, something broke.') };
     }
     switch (this.today()?.status) {
       case 'notStarted':
-        return { pose: 'waving', says: 'Ready for today’s five?' };
+        return { pose: 'waving', says: tr('Ready for today’s five?') };
       case 'inProgress':
-        return { pose: 'thinking', says: 'Let’s finish this one!' };
+        return { pose: 'thinking', says: tr('Let’s finish this one!') };
       case 'completed':
       case 'incomplete':
-        return { pose: 'sleepy', says: 'All done! See you tomorrow.' };
+        return { pose: 'sleepy', says: tr('All done! See you tomorrow.') };
       default:
         return { pose: 'idle', says: '' };
     }
@@ -74,7 +77,11 @@ export class TodayPage {
   protected readonly date = computed(() => {
     const iso = this.today()?.date;
     return iso
-      ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+      ? new Date(`${iso}T00:00:00`).toLocaleDateString(dateLocale(), {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })
       : '';
   });
   protected readonly markLabels = { right: 'correct', wrong: 'wrong', open: 'not answered' };
@@ -96,7 +103,7 @@ export class TodayPage {
       this.today.set(await this.game.today());
       this.state.set('ready');
     } catch {
-      this.fail('Something went wrong loading today’s challenge.');
+      this.fail(tr('Something went wrong loading today’s challenge.'));
     }
   }
 
@@ -108,8 +115,8 @@ export class TodayPage {
       } catch (error) {
         this.fail(
           error instanceof NoQuestionsError
-            ? 'There are no questions left for your topics. Pick more topics in Profile.'
-            : 'Couldn’t start the challenge. Please try again.',
+            ? tr('There are no questions left for your topics. Pick more topics in Profile.')
+            : tr('Couldn’t start the challenge. Please try again.'),
         );
         return;
       } finally {

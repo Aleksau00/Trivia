@@ -1,15 +1,15 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button class="close" (click)="leave()" aria-label="Close practice">
+      <ion-button class="close" (click)="leave()" [attr.aria-label]="tr('Close practice')">
         <ion-icon slot="icon-only" name="close" aria-hidden="true" />
       </ion-button>
     </ion-buttons>
     <ion-title>
       @if (question(); as q) {
-        Question {{ q.slotIndex + 1 }} of {{ q.questionCount }}
+        {{ tr('Question {n} of {total}', { n: q.slotIndex + 1, total: q.questionCount }) }}
       } @else {
-        Practice
+        {{ tr('Practice') }}
       }
     </ion-title>
   </ion-toolbar>
@@ -17,11 +17,13 @@
 
 <ion-content class="ion-padding">
   @if (phase() === 'loading') {
-    <div class="center"><ion-spinner name="dots" aria-label="Loading the question" /></div>
+    <div class="center">
+      <ion-spinner name="dots" [attr.aria-label]="tr('Loading the question')" />
+    </div>
   } @else if (phase() === 'error') {
     <div class="center">
       <p role="alert">{{ errorMessage() }}</p>
-      <ion-button fill="outline" (click)="retry()">Try again</ion-button>
+      <ion-button fill="outline" (click)="retry()">{{ tr('Try again') }}</ion-button>
     </div>
   } @else if (summary(); as s) {
     @if (perfect()) {
@@ -33,15 +35,15 @@
         [pose]="perfect() ? 'cheering' : s.correctCount >= 3 ? 'happy' : 'oops'"
         [says]="
           perfect()
-            ? 'Perfect round!'
+            ? tr('Perfect round!')
             : s.correctCount >= 3
-              ? 'Great practice!'
-              : 'Practice makes perfect!'
+              ? tr('Great practice!')
+              : tr('Practice makes perfect!')
         "
       />
-      <p class="label">Round complete</p>
+      <p class="label">{{ tr('Round complete') }}</p>
       <p class="total" data-testid="round-score">
-        {{ s.correctCount }}<span> / {{ s.questionCount }} correct</span>
+        {{ s.correctCount }}<span> {{ tr('/ {total} correct', { total: s.questionCount }) }}</span>
       </p>
       <p>+{{ s.xp }} XP</p>
     </section>
@@ -59,9 +61,9 @@
             <p>{{ difficultyLabel(slot.difficulty) }} · {{ topicOf(slot.topicId) }}</p>
             <h3>{{ slot.prompt }}</h3>
             <p>
-              <strong>{{ slot.isCorrect ? 'Correct' : 'Wrong' }}</strong>
+              <strong>{{ slot.isCorrect ? tr('Correct') : tr('Wrong') }}</strong>
               @if (!slot.isCorrect) {
-                · Answer: {{ slot.correctAnswer }}
+                · {{ tr('Answer: {answer}', { answer: slot.correctAnswer }) }}
               }
             </p>
           </ion-label>
@@ -71,18 +73,20 @@
   } @else if (question(); as q) {
     <div class="meta">
       <dt-topic-icon [topic]="topic()" />
-      <span class="topic">{{ topic()?.name }}</span>
+      <span class="topic">{{ tr(topic()?.name ?? '') }}</span>
       <span class="badge" [attr.data-difficulty]="q.difficulty">{{
         difficultyLabel(q.difficulty)
       }}</span>
       @if (q.isReview) {
-        <span class="review"><ion-icon name="refresh-outline" aria-hidden="true" /> Review</span>
+        <span class="review"
+          ><ion-icon name="refresh-outline" aria-hidden="true" /> {{ tr('Review') }}</span
+        >
       }
     </div>
 
     <h1 class="prompt dt-slide-up" [style.--accent]="topic()?.accentColor">{{ q.prompt }}</h1>
 
-    <div class="options" role="group" aria-label="Answers">
+    <div class="options" role="group" [attr.aria-label]="tr('Answers')">
       @for (option of q.options; track $index) {
         <button
           type="button"
@@ -97,12 +101,13 @@
           @switch (optionState($index)) {
             @case ('correct') {
               <span class="mark"
-                ><ion-icon name="checkmark-circle" aria-hidden="true" /> Correct answer</span
+                ><ion-icon name="checkmark-circle" aria-hidden="true" />
+                {{ tr('Correct answer') }}</span
               >
             }
             @case ('wrong') {
               <span class="mark"
-                ><ion-icon name="close-circle" aria-hidden="true" /> Your answer</span
+                ><ion-icon name="close-circle" aria-hidden="true" /> {{ tr('Your answer') }}</span
               >
             }
           }
@@ -115,15 +120,15 @@
         <div class="verdict dt-slide-up">
           <dt-owl [small]="true" [pose]="r.isCorrect ? 'happy' : 'oops'" />
           <div>
-            <h2 data-testid="verdict">{{ r.isCorrect ? 'Correct!' : 'Not quite' }}</h2>
-            <p>{{ reaction(r.isCorrect, q.slotIndex) }}</p>
+            <h2 data-testid="verdict">{{ r.isCorrect ? tr('Correct!') : tr('Not quite') }}</h2>
+            <p>{{ tr(reaction(r.isCorrect, q.slotIndex)) }}</p>
           </div>
         </div>
         @if (r.explanation) {
           <p class="explanation">{{ r.explanation }}</p>
         }
         @if (!r.isCorrect && !flagged()) {
-          <p class="comeback">You’ll get this one again in practice.</p>
+          <p class="comeback">{{ tr('You’ll get this one again in practice.') }}</p>
         }
         <ion-button
           class="flag"
@@ -134,7 +139,7 @@
           (click)="flag()"
         >
           <ion-icon slot="start" name="flag-outline" aria-hidden="true" />
-          {{ flagged() ? 'You won’t get this one again' : 'This question is wrong' }}
+          {{ flagged() ? tr('You won’t get this one again') : tr('This question is wrong') }}
         </ion-button>
       </section>
     }
@@ -145,17 +150,19 @@
   <ion-footer>
     <ion-toolbar class="ion-padding-horizontal">
       <ion-button class="next" expand="block" (click)="load()">
-        {{ answered()?.roundFinished ? 'See your score' : 'Next question' }}
+        {{ answered()?.roundFinished ? tr('See your score') : tr('Next question') }}
       </ion-button>
     </ion-toolbar>
   </ion-footer>
 } @else if (phase() === 'finished') {
   <ion-footer>
     <ion-toolbar class="ion-padding-horizontal">
-      <ion-button class="another" expand="block" (click)="anotherRound()">Another round</ion-button>
-      <ion-button class="done" expand="block" fill="clear" (click)="leave()"
-        >Back to Practice</ion-button
-      >
+      <ion-button class="another" expand="block" (click)="anotherRound()">{{
+        tr('Another round')
+      }}</ion-button>
+      <ion-button class="done" expand="block" fill="clear" (click)="leave()">{{
+        tr('Back to Practice')
+      }}</ion-button>
     </ion-toolbar>
   </ion-footer>
 }

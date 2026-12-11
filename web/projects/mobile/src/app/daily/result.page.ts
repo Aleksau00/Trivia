@@ -18,7 +18,14 @@ import { FeedbackService } from '../core/feedback.service';
 import { ReminderService } from '../core/reminder.service';
 import { ShareService } from '../core/share.service';
 import { shareCard } from '../game/share-card';
-import { checkmarkCircle, closeCircle, flame, shareSocial, timeOutline, trophy } from 'ionicons/icons';
+import {
+  checkmarkCircle,
+  closeCircle,
+  flame,
+  shareSocial,
+  timeOutline,
+  trophy,
+} from 'ionicons/icons';
 import { localDate } from '../game/daily-engine';
 import { DailyResult, GameService, ResultSlot } from '../game/game.service';
 import { Confetti } from '../ui/confetti';
@@ -26,6 +33,7 @@ import { CountUp } from '../ui/count-up';
 import { NightSky } from '../ui/night-sky';
 import { Owl } from '../ui/owl';
 import { difficultyLabel } from './play.page';
+import { tr } from '../core/i18n';
 
 /** Results screen (PRD FR-D8). Streak, XP, rank and achievements join it in later milestones. */
 @Component({
@@ -50,7 +58,7 @@ import { difficultyLabel } from './play.page';
   template: `
     <ion-header>
       <ion-toolbar>
-        <ion-title>Results</ion-title>
+        <ion-title>{{ tr('Results') }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
@@ -64,34 +72,46 @@ import { difficultyLabel } from './play.page';
         <section class="summary dt-slide-up">
           <dt-night-sky />
           <p class="label">
-            {{ r.status === 'incomplete' ? 'Not finished in time' : 'Your score' }}
+            {{ r.status === 'incomplete' ? tr('Not finished in time') : tr('Your score') }}
           </p>
           <p class="score" data-testid="result-score">
             <dt-count-up [value]="r.score" /><span> / {{ r.maxScore }}</span>
           </p>
           <p>
-            {{ r.correctCount }} of {{ r.questionCount }} correct ·
-            {{ seconds(r.totalElapsedMs) }} s in total
+            {{
+              tr('{correct} of {total} correct · {seconds} s in total', {
+                correct: r.correctCount,
+                total: r.questionCount,
+                seconds: seconds(r.totalElapsedMs),
+              })
+            }}
           </p>
         </section>
 
         <section class="rewards dt-slide-up">
           <p>
             <ion-icon name="flame" aria-hidden="true" />
-            <strong>{{ r.streak }}-day streak{{ r.streakRecord ? ', a new record!' : '' }}</strong>
+            <strong
+              >{{ tr('{n}-day streak', { n: r.streak })
+              }}{{ r.streakRecord ? tr(', a new record!') : '' }}</strong
+            >
           </p>
-          <p><strong>+{{ r.xp }} XP</strong></p>
+          <p>
+            <strong>+{{ r.xp }} XP</strong>
+          </p>
           @for (a of r.achievements; track a.id) {
             <p class="dt-bounce-in">
               <ion-icon name="trophy" aria-hidden="true" />
               <span>
-                <strong>{{ a.name }}</strong> unlocked · +{{ a.xp }} XP
+                <strong>{{
+                  tr('{name} unlocked · +{xp} XP', { name: tr(a.name), xp: a.xp })
+                }}</strong>
               </span>
             </p>
           }
           <ion-button expand="block" color="secondary" (click)="share(r)">
             <ion-icon slot="start" name="share-social" aria-hidden="true" />
-            Share
+            {{ tr('Share') }}
           </ion-button>
           @if (shareNote()) {
             <p role="status">{{ shareNote() }}</p>
@@ -100,10 +120,18 @@ import { difficultyLabel } from './play.page';
 
         @if (offerReminder()) {
           <section class="offer" aria-labelledby="offer-title">
-            <h2 id="offer-title">Want a reminder tomorrow?</h2>
-            <p>I can give you a hoot at {{ reminderTime() }} if you haven’t played yet.</p>
-            <ion-button class="remind" (click)="remindMe()">Remind me</ion-button>
-            <ion-button class="no-thanks" fill="clear" (click)="noReminder()">No thanks</ion-button>
+            <h2 id="offer-title">{{ tr('Want a reminder tomorrow?') }}</h2>
+            <p>
+              {{
+                tr('I can give you a hoot at {time} if you haven’t played yet.', {
+                  time: reminderTime(),
+                })
+              }}
+            </p>
+            <ion-button class="remind" (click)="remindMe()">{{ tr('Remind me') }}</ion-button>
+            <ion-button class="no-thanks" fill="clear" (click)="noReminder()">{{
+              tr('No thanks')
+            }}</ion-button>
           </section>
         } @else if (reminderAnswer()) {
           <p class="offer" role="status">{{ reminderAnswer() }}</p>
@@ -126,14 +154,14 @@ import { difficultyLabel } from './play.page';
               />
               <ion-label class="ion-text-wrap">
                 <p class="meta">
-                  Q{{ slot.slotIndex + 1 }} · {{ difficultyLabel(slot.difficulty) }} ·
+                  {{ slot.slotIndex + 1 }}. · {{ difficultyLabel(slot.difficulty) }} ·
                   {{ topicName(slot) }}
                 </p>
                 <h3>{{ slot.prompt }}</h3>
                 <p>
                   <strong>{{ verdict(slot) }}</strong>
                   @if (!slot.isCorrect) {
-                    · Answer: {{ slot.correctAnswer }}
+                    · {{ tr('Answer: {answer}', { answer: slot.correctAnswer }) }}
                   }
                 </p>
               </ion-label>
@@ -147,16 +175,16 @@ import { difficultyLabel } from './play.page';
           }
         </ion-list>
       } @else if (failed()) {
-        <p role="alert">Couldn't load the results.</p>
-        <ion-button fill="outline" (click)="load()">Try again</ion-button>
+        <p role="alert">{{ tr("Couldn't load the results.") }}</p>
+        <ion-button fill="outline" (click)="load()">{{ tr('Try again') }}</ion-button>
       } @else {
-        <ion-spinner name="dots" aria-label="Loading results" />
+        <ion-spinner name="dots" [attr.aria-label]="tr('Loading results')" />
       }
     </ion-content>
 
     <ion-footer>
       <ion-toolbar class="ion-padding-horizontal">
-        <ion-button expand="block" (click)="done()">Back to Today</ion-button>
+        <ion-button expand="block" (click)="done()">{{ tr('Back to Today') }}</ion-button>
       </ion-toolbar>
     </ion-footer>
   `,
@@ -240,6 +268,7 @@ import { difficultyLabel } from './play.page';
   `,
 })
 export class ResultPage {
+  protected readonly tr = tr;
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
@@ -264,7 +293,7 @@ export class ResultPage {
 
   protected async share(result: DailyResult): Promise<void> {
     const outcome = await this.sharing.text(shareCard(result));
-    this.shareNote.set(outcome === 'copied' ? 'Copied. Paste it anywhere.' : '');
+    this.shareNote.set(outcome === 'copied' ? tr('Copied. Paste it anywhere.') : '');
   }
 
   protected reminderTime(): string {
@@ -275,8 +304,10 @@ export class ResultPage {
     const on = await this.reminders.enable();
     this.reminderAnswer.set(
       on
-        ? 'Reminder on. You can change the time in Profile.'
-        : 'Notifications are blocked. Allow them in your phone’s settings, then turn the reminder on in Profile.',
+        ? tr('Reminder on. You can change the time in Profile.')
+        : tr(
+            'Notifications are blocked. Allow them in your phone’s settings, then turn the reminder on in Profile.',
+          ),
     );
   }
 
@@ -301,7 +332,7 @@ export class ResultPage {
       happy: 'Great job today!',
       oops: 'Tomorrow’s a new chance!',
     };
-    return lines[this.owlPose(r)];
+    return tr(lines[this.owlPose(r)]);
   }
 
   protected async load(): Promise<void> {
@@ -322,17 +353,17 @@ export class ResultPage {
   }
 
   protected topicName(slot: ResultSlot): string {
-    return this.game.topic(slot.topicId)?.name ?? '';
+    return tr(this.game.topic(slot.topicId)?.name ?? '');
   }
 
   protected verdict(slot: ResultSlot): string {
     if (slot.isCorrect) {
-      return 'Correct';
+      return tr('Correct');
     }
     if (slot.timedOut) {
-      return 'Time ran out';
+      return tr('Time ran out');
     }
-    return slot.answered ? 'Wrong' : 'Not answered';
+    return tr(slot.answered ? 'Wrong' : 'Not answered');
   }
 
   protected seconds(ms: number): string {

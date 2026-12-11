@@ -124,6 +124,8 @@ export interface Progress {
   practiceLog: Record<string, Record<string, Tally>>;
   extendedTime: boolean;
   reduceMotion: boolean;
+  /** The language picked in Profile, or null to follow the phone (PRD FR-L1). */
+  language: 'en' | 'sr' | null;
 }
 
 export interface Tally {
@@ -157,6 +159,7 @@ export function emptyProgress(): Progress {
     practiceLog: {},
     extendedTime: false,
     reduceMotion: false,
+    language: null,
     reminder: { enabled: false, time: GAME_CONFIG.notifications.reminderDefault, offered: false },
   };
 }

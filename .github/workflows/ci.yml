@@ -102,13 +102,13 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$ANDROID_KEYSTORE_PATH"
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/daily-trivia-1.$VERSION_CODE.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/kvizu-1.$VERSION_CODE.apk"
       - name: Publish the release
         if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "v1.$VERSION_CODE" "$RUNNER_TEMP/daily-trivia-1.$VERSION_CODE.apk"
+          gh release create "v1.$VERSION_CODE" "$RUNNER_TEMP/kvizu-1.$VERSION_CODE.apk"
           --target "$GITHUB_SHA"
-          --title "Daily Trivia 1.$VERSION_CODE"
+          --title "Kvizu 1.$VERSION_CODE"
           --notes "Open this page on your phone, download the .apk file and open it. It installs over the previous version and keeps your progress."

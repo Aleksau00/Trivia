@@ -1,27 +1,28 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Today</ion-title>
+    <ion-title>{{ tr('Today') }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Today</ion-title>
+      <ion-title size="large">{{ tr('Today') }}</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  @if (today(); as t) {
+  @if (today(); as day) {
     <a class="streak" routerLink="/stats">
       <ion-icon name="flame" aria-hidden="true" />
-      <strong>{{ t.streak }}-day streak</strong>
-      @if (t.freezes > 0) {
+      <strong>{{ tr('{n}-day streak', { n: day.streak }) }}</strong>
+      @if (day.freezes > 0) {
         <span class="freezes">
-          <ion-icon name="snow" aria-hidden="true" /> {{ t.freezes }}
-          {{ t.freezes === 1 ? 'freeze' : 'freezes' }}
+          <ion-icon name="snow" aria-hidden="true" /> {{ plural(day.freezes, 'freeze') }}
         </span>
       }
-      <span class="more">Progress <ion-icon name="chevron-forward" aria-hidden="true" /></span>
+      <span class="more"
+        >{{ tr('Progress') }} <ion-icon name="chevron-forward" aria-hidden="true"
+      /></span>
     </a>
   }
 
@@ -31,29 +32,33 @@
     <dt-night-sky />
 
     <ion-card-header>
-      <ion-card-subtitle>Daily Challenge</ion-card-subtitle>
+      <ion-card-subtitle>{{ tr('Daily Challenge') }}</ion-card-subtitle>
       <p class="date">{{ date() }}</p>
       @switch (state()) {
         @case ('loading') {
-          <ion-card-title>Loading…</ion-card-title>
+          <ion-card-title>{{ tr('Loading…') }}</ion-card-title>
         }
         @case ('error') {
-          <ion-card-title>Not available right now</ion-card-title>
+          <ion-card-title>{{ tr('Not available right now') }}</ion-card-title>
         }
         @case ('ready') {
           @switch (today()!.status) {
             @case ('notStarted') {
-              <ion-card-title>5 new questions are waiting</ion-card-title>
+              <ion-card-title>{{ tr('5 new questions are waiting') }}</ion-card-title>
             }
             @case ('inProgress') {
-              <ion-card-title
-                >{{ today()!.answeredCount }} of
-                {{ today()!.questionCount }} answered</ion-card-title
-              >
+              <ion-card-title>{{
+                tr('{done} of {total} answered', {
+                  done: today()!.answeredCount,
+                  total: today()!.questionCount,
+                })
+              }}</ion-card-title>
             }
             @default {
               <ion-card-title data-testid="today-score">
-                {{ today()!.score }} / {{ today()!.maxScore }} points
+                {{
+                  tr('{score} / {max} points', { score: today()!.score, max: today()!.maxScore })
+                }}
               </ion-card-title>
             }
           }
@@ -63,9 +68,14 @@
 
     <ion-card-content>
       @if (state() === 'ready') {
-        <ol class="trail" aria-label="Today's questions">
+        <ol class="trail" [attr.aria-label]="tr('Today\'s questions')">
           @for (mark of today()!.marks; track $index) {
-            <li [class]="mark" [attr.aria-label]="'Question ' + ($index + 1) + ': ' + markLabels[mark]">
+            <li
+              [class]="mark"
+              [attr.aria-label]="
+                tr('Question {n}: {state}', { n: $index + 1, state: tr(markLabels[mark]) })
+              "
+            >
               @switch (mark) {
                 @case ('right') {
                   <ion-icon name="checkmark" aria-hidden="true" />
@@ -83,36 +93,58 @@
       }
       @switch (state()) {
         @case ('loading') {
-          <ion-spinner name="dots" aria-label="Loading today's challenge" />
+          <ion-spinner name="dots" [attr.aria-label]="tr('Loading today\'s challenge')" />
         }
         @case ('error') {
           <p role="alert">{{ message() }}</p>
-          <ion-button fill="outline" color="secondary" expand="block" (click)="load()">Retry</ion-button>
+          <ion-button fill="outline" color="secondary" expand="block" (click)="load()">{{
+            tr('Retry')
+          }}</ion-button>
         }
         @case ('ready') {
           @switch (today()!.status) {
             @case ('notStarted') {
               <p>
-                Easy to hard, from your topics. 20 seconds each, and faster right answers score
-                more.
+                {{
+                  tr(
+                    'Easy to hard, from your topics. 20 seconds each, and faster right answers score more.'
+                  )
+                }}
               </p>
-              <ion-button color="secondary" expand="block" [disabled]="starting()" (click)="play()"
-                >Play today's challenge</ion-button
+              <ion-button
+                color="secondary"
+                expand="block"
+                [disabled]="starting()"
+                (click)="play()"
+                >{{ tr("Play today's challenge") }}</ion-button
               >
             }
             @case ('inProgress') {
-              <p>Pick up where you left off. A question you left open has run out of time.</p>
-              <ion-button color="secondary" expand="block" (click)="play()">Continue</ion-button>
+              <p>
+                {{
+                  tr('Pick up where you left off. A question you left open has run out of time.')
+                }}
+              </p>
+              <ion-button color="secondary" expand="block" (click)="play()">{{
+                tr('Continue')
+              }}</ion-button>
             }
             @default {
               <p>
-                {{ today()!.correctCount }} of {{ today()!.questionCount }} correct.
+                {{
+                  tr('{correct} of {total} correct.', {
+                    correct: today()!.correctCount,
+                    total: today()!.questionCount,
+                  })
+                }}
                 @if (today()!.status === 'incomplete') {
-                  Not finished in time.
+                  {{ tr('Not finished in time.') }}
                 }
-                Come back tomorrow for a new challenge.
+                {{ tr('Come back tomorrow for a new challenge.') }}
               </p>
-              <ion-button color="secondary" expand="block" (click)="showResults()">See results</ion-button>
+              <ion-button color="secondary" expand="block" (click)="showResults()">{{
+                tr('See results')
+              }}</ion-button>
             }
           }
         }

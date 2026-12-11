@@ -8,18 +8,18 @@ import { ReviewPage } from './review/review.page';
 import { Shell } from './shell/shell';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginPage, title: 'Sign in · Daily Trivia Admin' },
+  { path: 'login', component: LoginPage, title: 'Sign in · Kvizu Admin' },
   {
     path: '',
     component: Shell,
     canActivate: [signedInGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: DashboardPage, title: 'Dashboard · Daily Trivia Admin' },
-      { path: 'questions', component: QuestionListPage, title: 'Questions · Daily Trivia Admin' },
+      { path: 'dashboard', component: DashboardPage, title: 'Dashboard · Kvizu Admin' },
+      { path: 'questions', component: QuestionListPage, title: 'Questions · Kvizu Admin' },
       // ":id" is "new" for the create form.
-      { path: 'questions/:id', component: QuestionEditPage, title: 'Question · Daily Trivia Admin' },
-      { path: 'review', component: ReviewPage, title: 'Review queue · Daily Trivia Admin' },
+      { path: 'questions/:id', component: QuestionEditPage, title: 'Question · Kvizu Admin' },
+      { path: 'review', component: ReviewPage, title: 'Review queue · Kvizu Admin' },
     ],
   },
   { path: '**', redirectTo: '' },

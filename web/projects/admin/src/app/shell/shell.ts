@@ -7,7 +7,7 @@ import { AdminSession } from '../core/admin-session';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <header class="bar">
-      <strong>Daily Trivia · Admin</strong>
+      <strong>Kvizu · Admin</strong>
       <nav aria-label="Main">
         <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
         <a routerLink="/questions" routerLinkActive="active">Questions</a>
