@@ -28,6 +28,7 @@ import { Confetti } from '../ui/confetti';
 import { Owl } from '../ui/owl';
 import { reaction } from '../ui/phrases';
 import { TopicIcon } from '../ui/topic-icon';
+import { tr } from '../core/i18n';
 
 type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'finished' | 'error';
 
@@ -56,6 +57,7 @@ type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'finished' | '
   styleUrls: ['../daily/play.page.scss', './practice-play.page.scss'],
 })
 export class PracticePlayPage {
+  protected readonly tr = tr;
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
@@ -110,7 +112,7 @@ export class PracticePlayPage {
         this.phase.set('question');
       }
     } catch {
-      this.fail('Couldn’t load the question. Please try again.', () => this.load());
+      this.fail(tr('Couldn’t load the question. Please try again.'), () => this.load());
     }
   }
 
@@ -128,7 +130,7 @@ export class PracticePlayPage {
       this.phase.set('revealed');
       this.feedback.play(result.isCorrect ? 'correct' : 'wrong');
     } catch {
-      this.fail('Couldn’t save your answer. Please try again.', () => this.answer(index));
+      this.fail(tr('Couldn’t save your answer. Please try again.'), () => this.answer(index));
     }
   }
 
@@ -152,7 +154,7 @@ export class PracticePlayPage {
     try {
       await this.game.startPractice(topicId);
     } catch {
-      this.fail('Couldn’t start another round.', () => this.leave());
+      this.fail(tr('Couldn’t start another round.'), () => this.leave());
       return;
     }
     await this.load();
@@ -174,7 +176,7 @@ export class PracticePlayPage {
   }
 
   protected topicOf(topicId: number): string {
-    return this.game.topic(topicId)?.name ?? '';
+    return tr(this.game.topic(topicId)?.name ?? '');
   }
 
   private fail(message: string, again: () => Promise<void>): void {

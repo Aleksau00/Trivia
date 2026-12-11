@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { GAME_CONFIG } from '../game/game-config';
+import { tr } from './i18n';
 
 /** The phone's notifications, kept behind an interface so tests can stand in for it. */
 export interface Notifier {
@@ -37,15 +38,15 @@ export class DeviceNotifier implements Notifier {
     }
     await LocalNotifications.cancel({ notifications: [...IDS, AT_RISK_ID].map((id) => ({ id })) });
     const notifications = times.map((at, i) =>
-      notification(IDS[i], at, 'Hoot is waiting', 'Today’s five questions are ready.'),
+      notification(IDS[i], at, tr('Hoot is waiting'), tr('Today’s five questions are ready.')),
     );
     if (atRisk) {
       notifications.push(
         notification(
           AT_RISK_ID,
           atRisk,
-          'Your streak is at risk!',
-          'Play before midnight to keep it.',
+          tr('Your streak is at risk!'),
+          tr('Play before midnight to keep it.'),
         ),
       );
     }

@@ -20,6 +20,7 @@ import { AnswerResult, GameService, QuestionView } from '../game/game.service';
 import { Owl } from '../ui/owl';
 import { reaction } from '../ui/phrases';
 import { TopicIcon } from '../ui/topic-icon';
+import { tr } from '../core/i18n';
 
 type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'error';
 
@@ -27,7 +28,7 @@ type Phase = 'loading' | 'question' | 'submitting' | 'revealed' | 'error';
 const TICK_MS = 100;
 
 export function difficultyLabel(difficulty: string): string {
-  return difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+  return tr(difficulty.charAt(0).toUpperCase() + difficulty.slice(1));
 }
 
 /** One Daily Challenge question at a time, then the reveal with its explanation (PRD FR-D4 – FR-D6). */
@@ -51,6 +52,7 @@ export function difficultyLabel(difficulty: string): string {
   styleUrl: './play.page.scss',
 })
 export class PlayPage {
+  protected readonly tr = tr;
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
@@ -105,7 +107,7 @@ export class PlayPage {
         this.startTimer(next.question.remainingMs);
       }
     } catch {
-      this.fail('Couldn’t load the question. Please try again.');
+      this.fail(tr('Couldn’t load the question. Please try again.'));
     }
   }
 
@@ -179,7 +181,7 @@ export class PlayPage {
       this.feedback.play(result.isCorrect ? 'correct' : 'wrong');
     } catch {
       this.unsaved = { question, choice };
-      this.fail('Couldn’t save your answer. Please try again.');
+      this.fail(tr('Couldn’t save your answer. Please try again.'));
     }
   }
 

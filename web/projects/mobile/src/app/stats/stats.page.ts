@@ -17,6 +17,7 @@ import { maxScore } from '../game/daily-engine';
 import { GameService, Overview } from '../game/game.service';
 import { addDays } from '../game/practice-engine';
 import { TopicIcon } from '../ui/topic-icon';
+import { dateLocale, tr } from '../core/i18n';
 
 const MARK_LABELS = { played: 'played', frozen: 'saved by a freeze', missed: 'missed' };
 
@@ -39,6 +40,7 @@ const MARK_LABELS = { played: 'played', frozen: 'saved by a freeze', missed: 'mi
   styleUrl: './stats.page.scss',
 })
 export class StatsPage {
+  protected readonly tr = tr;
   private readonly game = inject(GameService);
 
   protected readonly data = signal<Overview | null>(null);
@@ -56,7 +58,7 @@ export class StatsPage {
     return Array.from({ length: 29 + weekday }, (_, i) => {
       const date = addDays(first, i);
       const mark = d.streak.days[date];
-      const label = new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', {
+      const label = new Date(`${date}T00:00:00`).toLocaleDateString(dateLocale(), {
         day: 'numeric',
         month: 'long',
       });
@@ -64,7 +66,7 @@ export class StatsPage {
         date,
         day: Number(date.slice(8)),
         mark: mark ?? 'none',
-        label: `${label}: ${mark ? MARK_LABELS[mark] : 'not played'}`,
+        label: `${label}: ${tr(mark ? MARK_LABELS[mark] : 'not played')}`,
       };
     });
   });

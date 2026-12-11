@@ -19,6 +19,7 @@ import { FeedbackService } from '../core/feedback.service';
 import { GameService } from '../game/game.service';
 import { Owl } from '../ui/owl';
 import { TopicIcon } from '../ui/topic-icon';
+import { tr } from '../core/i18n';
 
 /**
  * Topic picker (PRD FR-T1, §12.3). First launch: welcome, pick topics, how the daily works, then play.
@@ -49,24 +50,24 @@ import { TopicIcon } from '../ui/topic-icon';
             <ion-back-button defaultHref="/tabs/profile" />
           </ion-buttons>
         }
-        <ion-title>{{ editing ? 'Your topics' : 'Welcome to Kvizu' }}</ion-title>
+        <ion-title>{{ editing ? tr('Your topics') : tr('Welcome to Kvizu') }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content class="ion-padding">
       @if (!editing) {
-        <dt-owl class="dt-bounce-in" pose="waving" says="Hi, I’m Hoot!" />
-        <h1 class="intro">Pick the topics you love</h1>
+        <dt-owl class="dt-bounce-in" pose="waving" [says]="tr('Hi, I’m Hoot!')" />
+        <h1 class="intro">{{ tr('Pick the topics you love') }}</h1>
       }
-      <p class="hint">Choose at least one. Three or more keep your daily varied.</p>
+      <p class="hint">{{ tr('Choose at least one. Three or more keep your daily varied.') }}</p>
 
       @if (loadError()) {
-        <p class="error" role="alert">Couldn't load the questions. Please try again.</p>
-        <ion-button fill="outline" (click)="load()">Retry</ion-button>
+        <p class="error" role="alert">{{ tr("Couldn't load the questions. Please try again.") }}</p>
+        <ion-button fill="outline" (click)="load()">{{ tr('Retry') }}</ion-button>
       } @else if (topics().length === 0) {
-        <ion-spinner name="dots" aria-label="Loading topics" />
+        <ion-spinner name="dots" [attr.aria-label]="tr('Loading topics')" />
       } @else {
-        <div class="grid" role="group" aria-label="Topics">
+        <div class="grid" role="group" [attr.aria-label]="tr('Topics')">
           @for (topic of topics(); track topic.id) {
             <button
               type="button"
@@ -78,7 +79,7 @@ import { TopicIcon } from '../ui/topic-icon';
               (click)="toggle(topic.id)"
             >
               <dt-topic-icon [topic]="topic" />
-              <span class="name">{{ topic.name }}</span>
+              <span class="name">{{ tr(topic.name) }}</span>
               <ion-icon
                 [name]="selected().has(topic.id) ? 'checkmark-circle' : 'ellipse-outline'"
                 aria-hidden="true"
@@ -90,11 +91,13 @@ import { TopicIcon } from '../ui/topic-icon';
 
       @if (!editing) {
         <section class="how" aria-labelledby="how-title">
-          <h2 id="how-title">How the daily works</h2>
+          <h2 id="how-title">{{ tr('How the daily works') }}</h2>
           <ul>
-            <li>5 questions a day from your topics, from easy to hard.</li>
-            <li>20 seconds per question. Faster right answers score more.</li>
-            <li>One attempt per day, so make it count. A new one arrives at midnight.</li>
+            <li>{{ tr('5 questions a day from your topics, from easy to hard.') }}</li>
+            <li>{{ tr('20 seconds per question. Faster right answers score more.') }}</li>
+            <li>
+              {{ tr('One attempt per day, so make it count. A new one arrives at midnight.') }}
+            </li>
           </ul>
         </section>
       }
@@ -103,12 +106,12 @@ import { TopicIcon } from '../ui/topic-icon';
     <ion-footer>
       <ion-toolbar class="ion-padding-horizontal">
         @if (saveError()) {
-          <ion-note color="danger" role="alert"
-            >Couldn't save your topics. Please try again.</ion-note
-          >
+          <ion-note color="danger" role="alert">{{
+            tr("Couldn't save your topics. Please try again.")
+          }}</ion-note>
         }
         <ion-button expand="block" [disabled]="selected().size === 0 || saving()" (click)="save()">
-          {{ editing ? 'Save topics' : selectedLabel() }}
+          {{ editing ? tr('Save topics') : selectedLabel() }}
         </ion-button>
       </ion-toolbar>
     </ion-footer>
@@ -176,6 +179,7 @@ import { TopicIcon } from '../ui/topic-icon';
   `,
 })
 export class OnboardingPage {
+  protected readonly tr = tr;
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
@@ -188,8 +192,8 @@ export class OnboardingPage {
   protected readonly saveError = signal(false);
   protected readonly selectedLabel = computed(() =>
     this.selected().size === 0
-      ? 'Pick at least one topic'
-      : `Continue with ${this.selected().size}`,
+      ? tr('Pick at least one topic')
+      : tr('Continue with {n}', { n: this.selected().size }),
   );
 
   constructor() {

@@ -1,0 +1,1168 @@
+{
+ "1": {
+  "prompt": "Koji gas biljke uzimaju iz vazduha za fotosintezu?",
+  "options": [
+   "Ugljen-dioksid",
+   "Kiseonik",
+   "Azot",
+   "Helijum"
+  ],
+  "explanation": "Biljke pomoću sunčeve svetlosti pretvaraju ugljen-dioksid i vodu u šećere, a kao nusproizvod oslobađaju kiseonik."
+ },
+ "2": {
+  "prompt": "Zvuk se brže prostire kroz vodu nego kroz vazduh.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Zvuk je u vodi oko četiri puta brži (oko 1.480 m/s) nego u vazduhu (oko 343 m/s)."
+ },
+ "3": {
+  "prompt": "Koji je hemijski simbol za natrijum?",
+  "options": [
+   "Na",
+   "So",
+   "Sd",
+   "S"
+  ],
+  "explanation": "Oznaka Na dolazi od latinskog naziva „natrium“. S je simbol za sumpor."
+ },
+ "4": {
+  "prompt": "Koja planeta u Sunčevom sistemu ima najkraći dan?",
+  "options": [
+   "Jupiter",
+   "Merkur",
+   "Zemlja",
+   "Saturn"
+  ],
+  "explanation": "Jupiter se oko svoje ose okrene za nešto manje od 10 sati, brže od bilo koje druge planete."
+ },
+ "5": {
+  "prompt": "Koji metal ima najvišu temperaturu topljenja?",
+  "options": [
+   "Volfram",
+   "Gvožđe",
+   "Titan",
+   "Platina"
+  ],
+  "explanation": "Volfram se topi na oko 3.422 °C, zbog čega se koristio za niti u sijalicama."
+ },
+ "6": {
+  "prompt": "Kako se zove granica oko crne rupe iza koje ništa ne može da pobegne?",
+  "options": [
+   "Horizont događaja",
+   "Fotonska sfera",
+   "Singularitet",
+   "Akrecioni disk"
+  ],
+  "explanation": "Unutar horizonta događaja brzina potrebna za bekstvo veća je od brzine svetlosti, pa ni svetlost ne može da izađe."
+ },
+ "7": {
+  "prompt": "Koje godine se završio Drugi svetski rat?",
+  "options": [
+   "1945.",
+   "1939.",
+   "1918.",
+   "1950."
+  ],
+  "explanation": "Nemačka je kapitulirala u maju, a Japan u septembru 1945, čime je rat završen."
+ },
+ "8": {
+  "prompt": "Ko je bio prvi predsednik Sjedinjenih Američkih Država?",
+  "options": [
+   "Džordž Vašington",
+   "Tomas Džeferson",
+   "Abraham Linkoln",
+   "Džon Adams"
+  ],
+  "explanation": "Vašington je vladao u dva mandata, od 1789. do 1797, i uspostavio običaj povlačenja posle drugog."
+ },
+ "9": {
+  "prompt": "Koje je antičko svetsko čudo stajalo u luci Aleksandrije?",
+  "options": [
+   "Svetionik na Farosu",
+   "Viseći vrtovi",
+   "Kolos",
+   "Artemidin hram"
+  ],
+  "explanation": "Aleksandrijski svetionik, sagrađen u 3. veku pre nove ere, bio je jedna od najviših građevina starog sveta."
+ },
+ "10": {
+  "prompt": "Berlinski zid je pao 1989. godine.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Granični prelazi su otvoreni 9. novembra 1989, a Nemačka se ujedinila manje od godinu dana kasnije."
+ },
+ "11": {
+  "prompt": "Mansa Musa, jedan od najbogatijih ljudi u istoriji, vladao je kojim carstvom?",
+  "options": [
+   "Malijskim",
+   "Songajskim",
+   "Ganskim",
+   "Etiopskim"
+  ],
+  "explanation": "Mansa Musa je vladao Malijem u 14. veku, a zlato koje je potrošio na hodočašću u Meku 1324. postalo je legendarno."
+ },
+ "12": {
+  "prompt": "Koji rat je okončan Vestfalskim mirom 1648?",
+  "options": [
+   "Tridesetogodišnji rat",
+   "Stogodišnji rat",
+   "Sedmogodišnji rat",
+   "Rat za špansko nasleđe"
+  ],
+  "explanation": "Vestfalski mir okončao je Tridesetogodišnji rat i često se uzima kao početak modernog sistema suverenih država."
+ },
+ "13": {
+  "prompt": "Koji je glavni grad Australije?",
+  "options": [
+   "Kanbera",
+   "Sidnej",
+   "Melburn",
+   "Pert"
+  ],
+  "explanation": "Kanbera je namenski sagrađena kao prestonica, delom kao kompromis između Sidneja i Melburna."
+ },
+ "14": {
+  "prompt": "Reka Amazon uliva se u Tihi okean.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Amazon teče na istok preko Južne Amerike i uliva se u Atlantski okean na severu Brazila."
+ },
+ "15": {
+  "prompt": "Koja država ima najviše prirodnih jezera?",
+  "options": [
+   "Kanada",
+   "Rusija",
+   "Finska",
+   "Sjedinjene Države"
+  ],
+  "explanation": "Kanada ima više jezera od bilo koje druge države i u njima veliki deo svetske jezerske vode."
+ },
+ "16": {
+  "prompt": "Koja je najmanja država na svetu po površini?",
+  "options": [
+   "Vatikan",
+   "Monako",
+   "San Marino",
+   "Lihtenštajn"
+  ],
+  "explanation": "Vatikan zauzima oko 0,44 km², manje od mnogih gradskih parkova."
+ },
+ "17": {
+  "prompt": "Bajkalsko jezero, najdublje na svetu, nalazi se u kojoj državi?",
+  "options": [
+   "U Rusiji",
+   "U Mongoliji",
+   "U Kazahstanu",
+   "U Kini"
+  ],
+  "explanation": "Bajkal u Sibiru dubok je oko 1.640 m i sadrži oko petine svetske nezaleđene slatke površinske vode."
+ },
+ "18": {
+  "prompt": "Koja afrička država ima tri glavna grada?",
+  "options": [
+   "Južnoafrička Republika",
+   "Nigerija",
+   "Kenija",
+   "Egipat"
+  ],
+  "explanation": "Prestonice su podeljene: Pretorija (izvršna vlast), Kejptaun (zakonodavna) i Blumfontejn (sudska)."
+ },
+ "19": {
+  "prompt": "Ko je naslikao Mona Lizu?",
+  "options": [
+   "Leonardo da Vinči",
+   "Mikelanđelo",
+   "Rafael",
+   "Vinsent van Gog"
+  ],
+  "explanation": "Leonardo je radio na Mona Lizi početkom 16. veka, a danas se čuva u Luvru u Parizu."
+ },
+ "20": {
+  "prompt": "Ko je napisao dramu „Romeo i Julija“?",
+  "options": [
+   "Vilijam Šekspir",
+   "Čarls Dikens",
+   "Džejn Ostin",
+   "Homer"
+  ],
+  "explanation": "Šekspir je napisao „Romea i Juliju“ devedesetih godina 16. veka, a radnja se odvija u Veroni."
+ },
+ "21": {
+  "prompt": "Koji roman počinje rečenicom „Zovite me Ismael“?",
+  "options": [
+   "Mobi Dik",
+   "Ostrvo s blagom",
+   "Robinzon Kruso",
+   "Starac i more"
+  ],
+  "explanation": "Melvilov „Mobi Dik“ (1851) otvara Ismael, mornar koji pripoveda o lovu na belog kita."
+ },
+ "22": {
+  "prompt": "Vinsent van Gog je sam sebi odsekao deo uha.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "U decembru 1888, u francuskom gradu Arlu, Van Gog je tokom psihičke krize odsekao deo levog uha."
+ },
+ "23": {
+  "prompt": "Ko je napisao roman „Zločin i kazna“?",
+  "options": [
+   "Fjodor Dostojevski",
+   "Lav Tolstoj",
+   "Anton Čehov",
+   "Ivan Turgenjev"
+  ],
+  "explanation": "Dostojevski je objavio „Zločin i kaznu“ 1866. Roman prati Raskoljnikova, bivšeg studenta u Sankt Peterburgu."
+ },
+ "24": {
+  "prompt": "Ko je komponovao operu „Čarobna frula“?",
+  "options": [
+   "Volfgang Amadeus Mocart",
+   "Đuzepe Verdi",
+   "Rihard Vagner",
+   "Đakomo Pučini"
+  ],
+  "explanation": "„Čarobna frula“ je premijerno izvedena u Beču 1791, samo nekoliko nedelja pre Mocartove smrti."
+ },
+ "25": {
+  "prompt": "U kojoj grupi je svirao Džon Lenon?",
+  "options": [
+   "The Beatles",
+   "The Rolling Stones",
+   "Queen",
+   "The Who"
+  ],
+  "explanation": "Džon Lenon je bio jedan od osnivača Bitlsa u Liverpulu i s Polom Makartnijem napisao mnoge njihove pesme."
+ },
+ "26": {
+  "prompt": "„Priča o igračkama“ (1995) bio je prvi dugometražni film u potpunosti napravljen kompjuterskom animacijom.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Piksarova „Priča o igračkama“ bila je prvi dugometražni film animiran isključivo na računaru."
+ },
+ "27": {
+  "prompt": "Kako se zove Frodov verni baštovan i saputnik u „Gospodaru prstenova“?",
+  "options": [
+   "Semvajz Gemdži",
+   "Merijadok Brendibak",
+   "Peregrin Tuk",
+   "Bilbo Bagins"
+  ],
+  "explanation": "Sem prati Froda sve do Planine usuda, a na njenim padinama ga čak i nosi."
+ },
+ "28": {
+  "prompt": "Koja kompanija je napravila serijal video-igara „The Legend of Zelda“?",
+  "options": [
+   "Nintendo",
+   "Sega",
+   "Sony",
+   "Capcom"
+  ],
+  "explanation": "Nintendo je prvu igru objavio 1986, a osmislili su je Šigeru Mijamoto i Takaši Tezuka."
+ },
+ "29": {
+  "prompt": "Koji film je prvi dobio Oskara za najbolji film?",
+  "options": [
+   "Krila",
+   "Svitanje",
+   "Pevač džeza",
+   "Metropolis"
+  ],
+  "explanation": "„Krila“, film iz 1927. o avijatičarima u Prvom svetskom ratu, dobio je glavnu nagradu na prvoj dodeli 1929."
+ },
+ "30": {
+  "prompt": "Ko je komponovao muziku za prvi film „Ratovi zvezda“ (1977)?",
+  "options": [
+   "Džon Vilijams",
+   "Hans Cimer",
+   "Enio Morikone",
+   "Hauard Šor"
+  ],
+  "explanation": "Muzika Džona Vilijamsa za „Ratove zvezda“ osvojila je Oskara."
+ },
+ "31": {
+  "prompt": "Koliko igrača jednog fudbalskog tima je na terenu?",
+  "options": [
+   "11",
+   "9",
+   "10",
+   "12"
+  ],
+  "explanation": "Svaki tim ima 11 igrača na terenu, uključujući golmana."
+ },
+ "32": {
+  "prompt": "Standardni koš u košarci nalazi se na visini od 3,05 metara.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Visina od 10 stopa (3,05 m) potiče od prve igre Džejmsa Nejsmita 1891, kada su korpe za breskve visile s galerije."
+ },
+ "33": {
+  "prompt": "Koliko krugova ima na olimpijskoj zastavi?",
+  "options": [
+   "Pet",
+   "Četiri",
+   "Šest",
+   "Sedam"
+  ],
+  "explanation": "Pet isprepletanih krugova, koje je osmislio Pjer de Kuberten, predstavlja zajedništvo pet naseljenih kontinenata."
+ },
+ "34": {
+  "prompt": "Kako se na engleskom u tenisu naziva rezultat nula?",
+  "options": [
+   "Love",
+   "Nil",
+   "Deuce",
+   "Blank"
+  ],
+  "explanation": "Nula se u tenisu zove „love“. „Deuce“ znači da je rezultat izjednačen na 40:40."
+ },
+ "35": {
+  "prompt": "Gde su 1896. održane prve moderne Olimpijske igre?",
+  "options": [
+   "U Atini",
+   "U Parizu",
+   "U Londonu",
+   "U Rimu"
+  ],
+  "explanation": "Igre 1896. održane su u Atini, u čast grčkog porekla antičkih Olimpijskih igara."
+ },
+ "36": {
+  "prompt": "Koliki je najveći mogući brejk u snukeru?",
+  "options": [
+   "147",
+   "155",
+   "140",
+   "180"
+  ],
+  "explanation": "Za 147 treba ubaciti svih 15 crvenih uz 15 crnih, pa svih šest boja: 15×8 + 27 = 147."
+ },
+ "37": {
+  "prompt": "Koja je najveća životinja na Zemlji?",
+  "options": [
+   "Plavi kit",
+   "Afrički slon",
+   "Žirafa",
+   "Ulješura"
+  ],
+  "explanation": "Plavi kit može biti duži od 30 m i najveća je poznata životinja koja je ikada živela."
+ },
+ "38": {
+  "prompt": "Pauci su insekti.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Pauci su paukolike životinje: imaju osam nogu i dva dela tela, a insekti šest nogu i tri dela."
+ },
+ "39": {
+  "prompt": "Koliko srca ima hobotnica?",
+  "options": [
+   "Tri",
+   "Jedno",
+   "Dva",
+   "Osam"
+  ],
+  "explanation": "Dva srca pumpaju krv kroz škrge, a treće je šalje u ostatak tela."
+ },
+ "40": {
+  "prompt": "Koja ptica može da leti unazad?",
+  "options": [
+   "Kolibri",
+   "Vodomar",
+   "Lasta",
+   "Vrabac"
+  ],
+  "explanation": "Kolibri pomeraju krila u obliku osmice, pa mogu da lebde u mestu, pa čak i da lete unazad."
+ },
+ "41": {
+  "prompt": "Koji je jedini sisar koji zaista može da leti?",
+  "options": [
+   "Slepi miš",
+   "Leteća veverica",
+   "Šećerna veverica",
+   "Kolugo"
+  ],
+  "explanation": "Slepi miševi lete mašući krilima, a leteće i šećerne veverice i kolugo mogu samo da jedre."
+ },
+ "43": {
+  "prompt": "Šta znači skraćenica „CPU“?",
+  "options": [
+   "Central Processing Unit (centralni procesor)",
+   "Computer Personal Unit",
+   "Central Program Utility",
+   "Core Processing Utility"
+  ],
+  "explanation": "CPU, odnosno centralna procesorska jedinica, izvršava instrukcije računarskih programa."
+ },
+ "44": {
+  "prompt": "Jedan bajt se sastoji od 8 bitova.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Bajt ima 8 bitova, dovoljno za 256 različitih vrednosti (od 0 do 255)."
+ },
+ "45": {
+  "prompt": "Šta znači skraćenica „HTML“?",
+  "options": [
+   "HyperText Markup Language",
+   "High Transfer Machine Language",
+   "Hyperlink Text Management Logic",
+   "Home Tool Markup Language"
+  ],
+  "explanation": "HTML je jezik za označavanje hiperteksta: opisuje strukturu veb-stranica, a pregledač ih prikazuje."
+ },
+ "46": {
+  "prompt": "Ko se smatra izumiteljem veba (World Wide Web)?",
+  "options": [
+   "Tim Berners-Li",
+   "Bil Gejts",
+   "Stiv Džobs",
+   "Linus Torvalds"
+  ],
+  "explanation": "Tim Berners-Li je predložio veb 1989, dok je radio u CERN-u u Švajcarskoj."
+ },
+ "47": {
+  "prompt": "Šta znači skraćenica „SQL“?",
+  "options": [
+   "Structured Query Language",
+   "Sequential Query Logic",
+   "Standard Question Language",
+   "System Query Layer"
+  ],
+  "explanation": "SQL, strukturirani upitni jezik, nastao je u IBM-u sedamdesetih za rad s relacionim bazama podataka."
+ },
+ "48": {
+  "prompt": "Koji elektronski računar opšte namene je 1945. završen za američku vojsku?",
+  "options": [
+   "ENIAC",
+   "UNIVAC",
+   "Colossus",
+   "Z3"
+  ],
+  "explanation": "ENIAC je imao oko 18.000 elektronskih cevi i napravljen je za proračun artiljerijskih tablica."
+ },
+ "50": {
+  "prompt": "Za koju od sestara Marč se oženio Lori u romanu „Male žene“?",
+  "options": [
+   "Ejmi",
+   "Bet",
+   "Džo",
+   "Meg"
+  ],
+  "explanation": "Ejmi se udaje za Lorija u drugom delu romana Luize Mej Olkot. Džo, koja ga je odbila, kasnije se udaje za profesora Bera."
+ },
+ "52": {
+  "prompt": "Koji lik iz klasičnog horora je ubio Elizabetu Lavencu?",
+  "options": [
+   "Frankenštajnovo čudovište",
+   "Grof Drakula",
+   "Vukodlak",
+   "Čudovište iz Crne lagune"
+  ],
+  "explanation": "U romanu Meri Šeli čudovište zadavi Elizabetu u prvoj bračnoj noći, sveteći se Viktoru koji je odbio da mu napravi družicu."
+ },
+ "53": {
+  "prompt": "Koliko ima knjiga o Hariju Poteru?",
+  "options": [
+   "7",
+   "8",
+   "5",
+   "6"
+  ],
+  "explanation": "Glavni serijal Dž. K. Rouling ima sedam knjiga, od „Kamena mudrosti“ (1997) do „Relikvija smrti“ (2007)."
+ },
+ "56": {
+  "prompt": "Koji autor je s Karlom Marksom napisao „Komunistički manifest“?",
+  "options": [
+   "Fridrih Engels",
+   "Robert Oven",
+   "Aleksandar Kerenski",
+   "Pol Lafarg"
+  ],
+  "explanation": "Engels je 1848. napisao manifest zajedno s Marksom, a posle Marksove smrti uredio je i objavio kasnije tomove „Kapitala“."
+ },
+ "57": {
+  "prompt": "Na kojoj poziciji Hari Poter igra kvidič?",
+  "options": [
+   "Tragač",
+   "Gonič",
+   "Lovac",
+   "Čuvar"
+  ],
+  "explanation": "Hari je tragač, čiji je zadatak da uhvati malu i brzu Zlatnu skrivalicu, čime se meč završava i dobija 150 poena."
+ },
+ "58": {
+  "prompt": "Pod kojim imenom je poznatiji pisac Erik Bler?",
+  "options": [
+   "Džordž Orvel",
+   "Oldos Haksli",
+   "Ernest Hemingvej",
+   "Rej Bredberi"
+  ],
+  "explanation": "Erik Artur Bler pisao je pod pseudonimom Džordž Orvel. Autor je „Životinjske farme“ i „1984“."
+ },
+ "60": {
+  "prompt": "U kom britanskom gradu na obali Drakula izlazi na kopno u romanu Brema Stokera?",
+  "options": [
+   "Vitbi",
+   "Skarboro",
+   "Brajton",
+   "Portsmut"
+  ],
+  "explanation": "U romanu iz 1897. ruski brod Demetra nasukava se kod Vitbija, a Drakula iskače na obalu u obliku velikog psa."
+ },
+ "74": {
+  "prompt": "Ko je napisao roman za mlade „Krive su zvezde“?",
+  "options": [
+   "Džon Grin",
+   "Stefani Majer",
+   "Suzan Kolins",
+   "Stiven Čboski"
+  ],
+  "explanation": "Džon Grin je objavio roman 2012. Prati dvoje tinejdžera koji se upoznaju u grupi podrške obolelima od raka, a naslov potiče iz Šekspirovog „Julija Cezara“."
+ },
+ "78": {
+  "prompt": "Ko je napisao dečju knjigu „Green Eggs and Ham“ (Zelena jaja i šunka)?",
+  "options": [
+   "Dr Sus",
+   "Beatriks Poter",
+   "Roald Dal",
+   "A. A. Miln"
+  ],
+  "explanation": "Teodor Gajzel, pod imenom Dr Sus, objavio ju je 1960. pošto se urednik kladio da ne može da napiše knjigu sa samo 50 različitih reči. Dobio je opkladu."
+ },
+ "100": {
+  "prompt": "Kog superheroja su na filmu igrali Majkl Kiton, Val Kilmer, Džordž Kluni i Kristijan Bejl?",
+  "options": [
+   "Betmena",
+   "Supermena",
+   "Ajron Mena",
+   "Spajdermena"
+  ],
+  "explanation": "Betmena su igrali Majkl Kiton 1989, Val Kilmer 1995, Džordž Kluni 1997. i Kristijan Bejl u trilogiji Kristofera Nolana od 2005."
+ },
+ "102": {
+  "prompt": "U kom filmu se čuje rečenica „Say hello to my little friend!“ (Pozdravi mog malog prijatelja)?",
+  "options": [
+   "Lice s ožiljkom",
+   "Ulični psi",
+   "Vrelina",
+   "Dobri momci"
+  ],
+  "explanation": "Al Paćino kao Toni Montana izgovara je u filmu „Lice s ožiljkom“ (1983), pucajući iz puške s bacačem granata."
+ },
+ "104": {
+  "prompt": "Koji redosled filmova, po godini izlaska, čini Leoneovu „Dolarsku trilogiju“?",
+  "options": [
+   "Za šaku dolara, Za dolar više, Dobar, loš, zao",
+   "Dobar, loš, zao, Za dolar više, Za šaku dolara",
+   "Za dolar više, Dobar, loš, zao, Za šaku dolara",
+   "Za dolar više, Za šaku dolara, Dobar, loš, zao"
+  ],
+  "explanation": "Trilogija Serđa Leonea počela je filmom „Za šaku dolara“ (1964), a nastavila se filmovima „Za dolar više“ (1965) i „Dobar, loš, zao“ (1966). U sva tri glumi Klint Istvud."
+ },
+ "105": {
+  "prompt": "Na koji datum u budućnosti putuju Marti i doktor Braun u filmu „Povratak u budućnost 2“?",
+  "options": [
+   "21. oktobar 2015.",
+   "28. avgust 2015.",
+   "20. jul 2015.",
+   "25. januar 2015."
+  ],
+  "explanation": "Marti i Dok delorijanom stižu na 21. oktobar 2015. Obožavaoci taj datum danas slave kao Dan povratka u budućnost."
+ },
+ "106": {
+  "prompt": "Koji od ovih filmova NIJE režirao Kventin Tarantino?",
+  "options": [
+   "Od sumraka do svitanja",
+   "Džeki Braun",
+   "Petparačke priče",
+   "Ulični psi"
+  ],
+  "explanation": "„Od sumraka do svitanja“ (1996) režirao je Robert Rodrigez, a Tarantino je napisao scenario i glumio u njemu."
+ },
+ "110": {
+  "prompt": "Ko je vođa Huna u crtanom filmu „Mulan“ (1998)?",
+  "options": [
+   "Šan Ju",
+   "Čijen Po",
+   "Li Šang",
+   "Fa Džou"
+  ],
+  "explanation": "Šan Ju predvodi invaziju, a soko mu je izviđač. Mulan zatrpa veći deo njegove vojske izazvavši lavinu."
+ },
+ "112": {
+  "prompt": "Koji je prvi film Alfreda Hičkoka snimljen u boji?",
+  "options": [
+   "Konopac",
+   "Psiho",
+   "Vrtoglavica",
+   "Rebeka"
+  ],
+  "explanation": "„Konopac“ (1948) bio je Hičkokov prvi film u boji, poznat po tome što izgleda kao da je snimljen u svega nekoliko dugih kadrova."
+ },
+ "119": {
+  "prompt": "Leonardo Dikaprio je dobio Oskara za najboljeg glumca za film „Avijatičar“ (2004).",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Bio je nominovan za ulogu Hauarda Hjuza, ali nije pobedio. Oskara je dobio za „Povratnika“, na dodeli 2016."
+ },
+ "126": {
+  "prompt": "U kom filmu NIJE glumio Džon Kendi?",
+  "options": [
+   "Isterivači duhova",
+   "Mala prodavnica užasa",
+   "Sam u kući",
+   "Avionom, vozom i kolima"
+  ],
+  "explanation": "U „Isterivačima duhova“ (1984) Džon Kendi nije glumio. Pojavljuje se u ostala tri filma, na primer kao Gas Polinski u „Sam u kući“."
+ },
+ "353": {
+  "prompt": "Koji je najjači poznati otrov?",
+  "options": [
+   "Botulinski toksin",
+   "Ricin",
+   "Cijanid",
+   "Azbest"
+  ],
+  "explanation": "Botulinski toksin, koji stvara bakterija Clostridium botulinum, najsmrtonosniji je poznati otrov: dovoljni su nanogrami po kilogramu telesne mase. Razblažen se koristi u medicini i kozmetici, kao botoks."
+ },
+ "355": {
+  "prompt": "Kada je prvi put uspešno kloniran sisar?",
+  "options": [
+   "1996.",
+   "2009.",
+   "1999.",
+   "1985."
+  ],
+  "explanation": "Ovca Doli, rođena 1996. na institutu Roslin u Škotskoj, bila je prvi sisar kloniran iz ćelije odrasle životinje. Ime je dobila po pevačici Doli Parton."
+ },
+ "358": {
+  "prompt": "Hemijski element litijum dobio je ime po Litvaniji.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Ime dolazi od grčke reči „litos“, što znači kamen, jer je prvo otkriven u mineralu. S Litvanijom nema veze, iako imena liče."
+ },
+ "359": {
+  "prompt": "Ko je pedesetih godina 20. veka razvio prvu uspešnu vakcinu protiv dečje paralize?",
+  "options": [
+   "Džonas Salk",
+   "Džon Enders",
+   "Tomas Veler",
+   "Frederik Robins"
+  ],
+  "explanation": "Salkova vakcina s mrtvim virusom proglašena je bezbednom i delotvornom 1955. posle ogromnog ispitivanja. Enders, Veler i Robins su pre toga otkrili kako da se virus gaji u laboratoriji."
+ },
+ "360": {
+  "prompt": "Koja je molekulska formula ozona?",
+  "options": [
+   "O3",
+   "C6H2O6",
+   "N2O",
+   "SO4"
+  ],
+  "explanation": "Ozon čine tri povezana atoma kiseonika (O3), dok je kiseonik koji dišemo O2. Ozon u stratosferi upija veliki deo štetnog ultraljubičastog zračenja."
+ },
+ "361": {
+  "prompt": "Medijalni meniskus je deo kog zgloba u ljudskom telu?",
+  "options": [
+   "Kolena",
+   "Lakta",
+   "Skočnog zgloba",
+   "Ramena"
+  ],
+  "explanation": "Medijalni meniskus je hrskavica u obliku slova C na unutrašnjoj strani kolena, koja ublažava pritisak između butne i golenične kosti. Njegove povrede su česte kod sportista."
+ },
+ "363": {
+  "prompt": "Kog elementa ima najviše u svemiru?",
+  "options": [
+   "Vodonika",
+   "Helijuma",
+   "Litijuma",
+   "Kiseonika"
+  ],
+  "explanation": "Vodonik čini oko 75% mase obične materije u svemiru i potiče još od Velikog praska. Helijum je daleko iza njega, a zvezde poput Sunca uglavnom su vodonik koji se spaja u helijum."
+ },
+ "365": {
+  "prompt": "Koliko planeta ima naš Sunčev sistem?",
+  "options": [
+   "8",
+   "7",
+   "9",
+   "6"
+  ],
+  "explanation": "Od 2006. Međunarodna astronomska unija priznaje osam planeta, od Merkura do Neptuna. Pluton je te godine proglašen patuljastom planetom jer nije očistio okolinu svoje putanje."
+ },
+ "368": {
+  "prompt": "Sunce se smatra zvezdom.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Sunce je zvezda, ogromna lopta vrele plazme koja energiju stvara spajanjem vodonika u helijum u svom jezgru. To je nama najbliža zvezda, udaljena oko 150 miliona km."
+ },
+ "399": {
+  "prompt": "Koja internet kompanija je počela kao onlajn knjižara pod imenom „Cadabra“?",
+  "options": [
+   "Amazon",
+   "eBay",
+   "Overstock",
+   "Shopify"
+  ],
+  "explanation": "Džef Bezos je firmu prvo nazvao Cadabra, kao u „abrakadabra“, ali ju je 1994. preimenovao u Amazon."
+ },
+ "400": {
+  "prompt": "Koji američki informatičar je napravio programski jezik C?",
+  "options": [
+   "Denis Riči",
+   "Tim Berners-Li",
+   "Al Horezmi",
+   "Vilis Ver"
+  ],
+  "explanation": "Denis Riči je napravio C u Belovim laboratorijama početkom sedamdesetih i na njemu je ponovo napisan operativni sistem Unix."
+ },
+ "401": {
+  "prompt": "Koja kompanija je 1983. u Britaniji izbacila kućni računar Electron?",
+  "options": [
+   "Acorn Computers",
+   "Sinclair Research",
+   "Amstrad",
+   "Commodore"
+  ],
+  "explanation": "Acorn Electron bio je jeftinija verzija računara BBC Micro, koju je napravio Acorn iz Kembridža."
+ },
+ "402": {
+  "prompt": "Prvi kompjuterski „bag“ izazvale su neispravne žice.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Čuveni „prvi bag“ iz 1947. bio je pravi moljac zaglavljen u releju računara Harvard Mark II."
+ },
+ "403": {
+  "prompt": "Koliko herca koristi video-standard PAL?",
+  "options": [
+   "50",
+   "59",
+   "60",
+   "25"
+  ],
+  "explanation": "PAL radi na 50 Hz, što daje 25 punih slika u sekundi. Američki NTSC radi na oko 60 Hz."
+ },
+ "408": {
+  "prompt": "Koji programski jezik nosi isto ime kao jedno ostrvo u Indoneziji?",
+  "options": [
+   "Java",
+   "Python",
+   "C",
+   "Jakarta"
+  ],
+  "explanation": "Java je i popularan programski jezik i glavno ostrvo Indonezije. Logo jezika sa šoljicom aludira na kafu s tog ostrva."
+ },
+ "410": {
+  "prompt": "Od čega je nastalo ime kompanije HP?",
+  "options": [
+   "Hewlett-Packard",
+   "Howard Packmann",
+   "Husker-Pollosk",
+   "Hellman-Pohl"
+  ],
+  "explanation": "HP je skraćenica od Hewlett-Packard, po osnivačima Bilu Hjuletu i Dejvidu Pakardu, koji su 1939. počeli u garaži."
+ },
+ "418": {
+  "prompt": "Kako se zvao bag otkriven u aprilu 2014. u kriptografskoj biblioteci OpenSSL?",
+  "options": [
+   "Heartbleed",
+   "Shellshock",
+   "Corrupted Blood",
+   "Shellscript"
+  ],
+  "explanation": "Heartbleed je omogućavao napadačima da čitaju memoriju servera, pa i privatne ključeve i lozinke."
+ },
+ "427": {
+  "prompt": "Koja struktura podataka radi po principu FILO (prvi unutra, poslednji napolje)?",
+  "options": [
+   "Stek",
+   "Red",
+   "Hip",
+   "Stablo"
+  ],
+  "explanation": "Na steku se poslednji dodati element uklanja prvi, kao kod gomile tanjira. Red radi obrnuto, po principu FIFO."
+ },
+ "499": {
+  "prompt": "McLaren je 1988. pobedio na svim trkama Formule 1 osim jedne. Koje?",
+  "options": [
+   "Velike nagrade Italije",
+   "Velike nagrade Japana",
+   "Velike nagrade Monaka",
+   "Velike nagrade Brazila"
+  ],
+  "explanation": "Ferari je pobedio u Monci, samo nekoliko nedelja posle smrti Enca Ferarija. McLaren je dobio ostalih 15 od 16 trka."
+ },
+ "501": {
+  "prompt": "Koja reprezentacija je osvojila Svetsko prvenstvo u fudbalu 2018. u Rusiji?",
+  "options": [
+   "Francuska",
+   "Hrvatska",
+   "Belgija",
+   "Engleska"
+  ],
+  "explanation": "Francuska je u finalu u Moskvi pobedila Hrvatsku 4:2 i osvojila drugu titulu, posle one iz 1998."
+ },
+ "502": {
+  "prompt": "Za koji tim je Mihael Šumaher debitovao u Formuli 1 na Velikoj nagradi Belgije 1991?",
+  "options": [
+   "Džordan",
+   "Beneton",
+   "Ferari",
+   "Mercedes"
+  ],
+  "explanation": "Šumaher je debitovao za Džordan u Spa, kvalifikovao se kao sedmi i već za sledeću trku prešao u Beneton."
+ },
+ "504": {
+  "prompt": "S kojim klubom je Stiven Džerard osvojio Ligu šampiona?",
+  "options": [
+   "Liverpul",
+   "Real Madrid",
+   "Čelsi",
+   "Mančester siti"
+  ],
+  "explanation": "Džerard je 2005. kao kapiten predvodio Liverpul u „čudu u Istanbulu“: od 0:3 protiv Milana do pobede na penale."
+ },
+ "505": {
+  "prompt": "Koja zemlja je bila domaćin Svetskog prvenstva u fudbalu 2022?",
+  "options": [
+   "Katar",
+   "SAD",
+   "Japan",
+   "Švajcarska"
+  ],
+  "explanation": "Katar je bio prvi domaćin iz arapskog sveta, a prvenstvo je zbog vrućine pomereno na novembar i decembar."
+ },
+ "506": {
+  "prompt": "Koliko je titula prvaka Premijer lige Aleks Ferguson osvojio s Mančester junajtedom?",
+  "options": [
+   "13",
+   "11",
+   "20",
+   "22"
+  ],
+  "explanation": "Ferguson je od 1993. do 2013. osvojio 13 titula, više od bilo kog drugog trenera u toj ligi."
+ },
+ "512": {
+  "prompt": "Koliko puta je Martina Navratilova osvojila Vimbldon u pojedinačnoj konkurenciji?",
+  "options": [
+   "Devet",
+   "Deset",
+   "Sedam",
+   "Osam"
+  ],
+  "explanation": "Osvojila je devet titula, od toga šest zaredom od 1982. do 1987. Deveta je stigla 1990."
+ },
+ "525": {
+  "prompt": "Koja je jedina japanska automobilska kompanija koja je pre 2018. pobedila na trci 24 sata Le Mana?",
+  "options": [
+   "Mazda",
+   "Toyota",
+   "Subaru",
+   "Nissan"
+  ],
+  "explanation": "Mazda je pobedila 1991. modelom 787B s rotacionim motorom. Toyota je prvi put slavila tek 2018."
+ },
+ "534": {
+  "prompt": "Ko je dao pobednički gol u nadoknadi vremena u finalu Lige šampiona 1999. između Mančester junajteda i Bajerna?",
+  "options": [
+   "Ole Gunar Solskjer",
+   "Dvajt Jork",
+   "Endi Kol",
+   "Dejvid Bekam"
+  ],
+  "explanation": "Solskjer je pogodio dva minuta posle izjednačenja Tedija Šeringema i doneo Junajtedu pobedu 2:1 i triplu krunu."
+ },
+ "551": {
+  "prompt": "Koje je najveće jezero u Africi?",
+  "options": [
+   "Viktorijino jezero",
+   "Tanganjika",
+   "Malavi",
+   "Turkana"
+  ],
+  "explanation": "Viktorijino jezero ima oko 59.900 kvadratnih kilometara. Dele ga Uganda, Kenija i Tanzanija, a iz njega izvire Beli Nil."
+ },
+ "554": {
+  "prompt": "Koja od ovih država nije u Africi?",
+  "options": [
+   "Gvajana",
+   "Senegal",
+   "Liberija",
+   "Somalija"
+  ],
+  "explanation": "Gvajana je na severoistoku Južne Amerike i jedina je zemlja engleskog govornog područja na tom kontinentu."
+ },
+ "556": {
+  "prompt": "Gde se nalazi reka Volga?",
+  "options": [
+   "U Rusiji",
+   "U Bugarskoj",
+   "U Indiji",
+   "U Švedskoj"
+  ],
+  "explanation": "Volga celim tokom teče kroz Rusiju, od Valdajskog pobrđa do Kaspijskog jezera. Sa oko 3.500 km najduža je reka u Evropi."
+ },
+ "557": {
+  "prompt": "Jezero Titikaka nalazi se između koje dve države?",
+  "options": [
+   "Perua i Bolivije",
+   "Kenije i Ugande",
+   "Meksika i SAD",
+   "Indije i Bangladeša"
+  ],
+  "explanation": "Titikaka leži visoko u Andima, na oko 3.800 metara, i često ga nazivaju najvišim plovnim jezerom na svetu."
+ },
+ "562": {
+  "prompt": "Koji je glavni grad Indije?",
+  "options": [
+   "Nju Delhi",
+   "Peking",
+   "Montreal",
+   "Titi"
+  ],
+  "explanation": "Nju Delhi je prestonica Indije i deo šireg područja Delhija. Projektovali su ga britanski arhitekti, a otvoren je 1931."
+ },
+ "567": {
+  "prompt": "U kom okeanu se nalaze Havaji?",
+  "options": [
+   "U Tihom",
+   "U Atlantskom",
+   "U Indijskom",
+   "U Severnom ledenom"
+  ],
+  "explanation": "Havaji su usred Tihog okeana, oko 3.900 km od američkog kopna. To je jedan od najizolovanijih ostrvskih lanaca na svetu, nastao radom vulkana."
+ },
+ "571": {
+  "prompt": "Kako se zove stenovita oblast koja zauzima veći deo istočne Kanade?",
+  "options": [
+   "Kanadski štit",
+   "Stenovite planine",
+   "Apalači",
+   "Himalaji"
+  ],
+  "explanation": "Kanadski štit je ogromno područje drevnih ogoljenih stena oko Hadsonovog zaliva. Neke od njih stare su preko milijardu godina."
+ },
+ "572": {
+  "prompt": "Molučka ostrva, poznata i kao Ostrva začina, pripadaju kojoj državi?",
+  "options": [
+   "Indoneziji",
+   "Čileu",
+   "Novom Zelandu",
+   "Fidžiju"
+  ],
+  "explanation": "Molučka ostrva, nekada jedini izvor muskatnog oraščića i karanfilića, deo su Indonezije. Evropske sile su se vekovima borile za njih."
+ },
+ "579": {
+  "prompt": "Koja je najveća vrela pustinja na svetu?",
+  "options": [
+   "Sahara",
+   "Gobi",
+   "Mohave",
+   "Kalahari"
+  ],
+  "explanation": "Sahara pokriva oko 9 miliona kvadratnih kilometara severne Afrike. Gobi je hladna pustinja, a Mohave i Kalahari su mnogo manji."
+ },
+ "598": {
+  "prompt": "Hladni rat se završio smrću Josifa Staljina.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Staljin je umro 1953, a Hladni rat je trajao još skoro četiri decenije. Njegov kraj se obično vezuje za početak devedesetih i raspad Sovjetskog Saveza 1991."
+ },
+ "599": {
+  "prompt": "Kako se zvala hemikalija koju su Amerikanci rasprskavali po Vijetnamu tokom rata?",
+  "options": [
+   "Agent Oranž",
+   "Fozgen",
+   "Iperit",
+   "Cijanovodonik"
+  ],
+  "explanation": "Agent Oranž je bio herbicid kojim je američka vojska uništavala džunglu i useve. Ime je dobio po narandžastoj traci na buradima, a sadržao je dioksin koji je izazvao trajne zdravstvene posledice."
+ },
+ "601": {
+  "prompt": "Brazil je nekada bio carstvo.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Brazil je bio nezavisno carstvo od 1822. do 1889, pod carevima Pedrom I i Pedrom II. Republika je postao posle vojnog udara."
+ },
+ "602": {
+  "prompt": "Koliko je godina imao faraon Tutankamon kada je umro?",
+  "options": [
+   "19",
+   "21",
+   "15",
+   "30"
+  ],
+  "explanation": "Procenjuje se da je Tutankamon umro sa 18 ili 19 godina. Njegova gotovo netaknuta grobnica, otkrivena 1922, proslavila ga je u celom svetu."
+ },
+ "605": {
+  "prompt": "Posle poraza u kom ratu je raspušteno Osmansko carstvo?",
+  "options": [
+   "U Prvom svetskom ratu",
+   "U Krimskom ratu",
+   "U Srpskoj revoluciji",
+   "U Drugom balkanskom ratu"
+  ],
+  "explanation": "Osmansko carstvo je u Prvom svetskom ratu bilo na strani Centralnih sila. Posle poraza je podeljeno, sultanat je ukinut 1922, a 1923. nastala je Republika Turska."
+ },
+ "614": {
+  "prompt": "Koja se civilizacija smatra najstarijom poznatom?",
+  "options": [
+   "Sumerska",
+   "Vavilonska",
+   "Asirska",
+   "Feničanska"
+  ],
+  "explanation": "Sumer, na jugu Mesopotamije, nastao je oko 4500–4000. godine pre nove ere. Sumeri su razvili klinasto pismo, jedno od najstarijih pisama."
+ },
+ "617": {
+  "prompt": "Ko je bio predsednik SAD kada je potpisana Gadsdenova kupovina?",
+  "options": [
+   "Frenklin Pirs",
+   "Endru Džonson",
+   "Abraham Linkoln",
+   "Džejms Polk"
+  ],
+  "explanation": "Pirs je bio predsednik kada je 1853. dogovorena kupovina zemlje od Meksika, na jugu današnje Arizone i Novog Meksika, uglavnom zbog železničke pruge."
+ },
+ "625": {
+  "prompt": "Koje godine je Finska proslavila 100 godina nezavisnosti?",
+  "options": [
+   "2017.",
+   "2016.",
+   "2018.",
+   "2015."
+  ],
+  "explanation": "Finska je proglasila nezavisnost od Rusije 6. decembra 1917, pa je stogodišnjica bila 2017."
+ },
+ "628": {
+  "prompt": "Koja pomorska bitka se smatra prekretnicom na Pacifiku u Drugom svetskom ratu?",
+  "options": [
+   "Bitka kod Midveja",
+   "Napad na ostrvo Truk",
+   "Napad na Perl Harbor",
+   "Bitka u Koralnom moru"
+  ],
+  "explanation": "Kod Midveja su u junu 1942. Amerikanci potopili četiri japanska nosača aviona, a izgubili jedan. Japan tu snagu nikada nije povratio."
+ },
+ "743": {
+  "prompt": "Kojoj klasi životinja pripadaju mrmoljci?",
+  "options": [
+   "Vodozemcima",
+   "Ribama",
+   "Gmizavcima",
+   "Sisarima"
+  ],
+  "explanation": "Mrmoljci su vodozemci. Obično počinju život u vodi sa škrgama, a kasnije razviju pluća."
+ },
+ "747": {
+  "prompt": "Kako se zove mužjak pčele koji nastaje iz neoplođenog jajeta?",
+  "options": [
+   "Trut",
+   "Vojnik",
+   "Radilica",
+   "Matica"
+  ],
+  "explanation": "Trutovi se razvijaju iz neoplođenih jaja, dok radilice i matice nastaju iz oplođenih. Glavni zadatak truta je parenje s maticom."
+ },
+ "748": {
+  "prompt": "Gde je živela danas izumrla životinja tilacin?",
+  "options": [
+   "Na Tasmaniji, u Australiji",
+   "U Beludžistanu, u Pakistanu",
+   "U Vlaškoj, u Rumuniji",
+   "U Oregonu, u SAD"
+  ],
+  "explanation": "Tilacin, ili tasmanijski tigar, bio je torbar grabljivac. Poslednji poznati primerak uginuo je u zoološkom vrtu u Hobartu 1936."
+ },
+ "749": {
+  "prompt": "Slonovi fizički ne mogu da skaču.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Slonovi ne mogu da odvoje sve četiri noge od tla zbog teškog tela i pravih nogu nalik stubovima. Ipak, dobro hodaju, trče i plivaju."
+ },
+ "750": {
+  "prompt": "Kenguri u torbi pored mladunčadi čuvaju hranu.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Torba služi za nošenje i dojenje mladunčadi. Hranu kenguri jedu i vare kao i drugi biljojedi."
+ },
+ "753": {
+  "prompt": "Morski sunđeri mogu imati srce.",
+  "options": [
+   "Tačno",
+   "Netačno"
+  ],
+  "explanation": "Sunđeri spadaju među najjednostavnije životinje i nemaju organe. Voda protiče kroz njihove pore i donosi im hranu i kiseonik."
+ },
+ "754": {
+  "prompt": "Koliko danas postoji vrsta hijena?",
+  "options": [
+   "4",
+   "8",
+   "2",
+   "6"
+  ],
+  "explanation": "Postoje četiri vrste: pegava, prugasta, mrka i zemljani vuk. Iako liče na pse, bliže su mačkama i mungosima."
+ },
+ "756": {
+  "prompt": "Koji deo tela je kod mrmoljaka spljošten, za razliku od većine daždevnjaka?",
+  "options": [
+   "Rep",
+   "Glava",
+   "Zubi",
+   "Stopala"
+  ],
+  "explanation": "Mrmoljci imaju bočno spljošten rep nalik veslu, koji im pomaže pri plivanju."
+ },
+ "758": {
+  "prompt": "Kom tipu životinja pripadaju svi sisari, ptice i gmizavci?",
+  "options": [
+   "Hordatima",
+   "Bodljokošcima",
+   "Člankovitim crvima",
+   "Plakozoama"
+  ],
+  "explanation": "Sisari, ptice i gmizavci su kičmenjaci, a kičmenjaci spadaju u hordate, životinje koje bar u razvoju imaju hordu. To važi i za ljude."
+ },
+ "760": {
+  "prompt": "Koji je naučni naziv beloglavog orla?",
+  "options": [
+   "Haliaeetus leucocephalus",
+   "Tyto alba",
+   "Cyanocitta cristata",
+   "Aquila chrysaetos"
+  ],
+  "explanation": "Naziv na grčkom znači „beloglavi morski orao“."
+ }
+}

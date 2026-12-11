@@ -20,6 +20,7 @@ import { NoQuestionsError } from '../game/daily-engine';
 import { GameService, PracticeSummary } from '../game/game.service';
 import { Owl } from '../ui/owl';
 import { TopicIcon } from '../ui/topic-icon';
+import { plural, tr } from '../core/i18n';
 
 /** Practice tab: start "My mix" or one topic, and see how many mistakes are due for review (PRD §12.1). */
 @Component({
@@ -43,7 +44,7 @@ import { TopicIcon } from '../ui/topic-icon';
   template: `
     <ion-header [translucent]="true">
       <ion-toolbar>
-        <ion-title>Practice</ion-title>
+        <ion-title>{{ tr('Practice') }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content [fullscreen]="true">
@@ -51,15 +52,15 @@ import { TopicIcon } from '../ui/topic-icon';
         <div class="intro">
           <dt-owl
             [pose]="s.dueCount === 0 ? 'happy' : 'thinking'"
-            says="No timer here. Take it easy!"
+            [says]="tr('No timer here. Take it easy!')"
           />
-          <p>Rounds of 5 questions with no timer. Play as many as you like.</p>
+          <p>{{ tr('Rounds of 5 questions with no timer. Play as many as you like.') }}</p>
           <p class="due" data-testid="due-count">
             <ion-icon name="refresh-outline" aria-hidden="true" />
             @if (s.dueCount === 0) {
-              No mistakes due for review.
+              {{ tr('No mistakes due for review.') }}
             } @else {
-              {{ s.dueCount }} {{ s.dueCount === 1 ? 'mistake' : 'mistakes' }} due for review
+              {{ plural(s.dueCount, 'mistake') }}
             }
           </p>
         </div>
@@ -78,44 +79,51 @@ import { TopicIcon } from '../ui/topic-icon';
                 aria-hidden="true"
               />
               <ion-label class="ion-text-wrap">
-                <h2>Continue your round</h2>
+                <h2>{{ tr('Continue your round') }}</h2>
                 <p>
-                  {{ roundName(round.topicId) }} · {{ round.answeredCount }} of
-                  {{ round.questionCount }} answered
+                  {{
+                    tr('{name} · {done} of {total} answered', {
+                      name: roundName(round.topicId),
+                      done: round.answeredCount,
+                      total: round.questionCount,
+                    })
+                  }}
                 </p>
               </ion-label>
             </ion-item>
           }
 
           <ion-list-header>
-            <ion-label>Start a new round</ion-label>
+            <ion-label>{{ tr('Start a new round') }}</ion-label>
           </ion-list-header>
           <ion-item button class="mix" [disabled]="starting()" (click)="start(null)">
             <dt-topic-icon slot="start" />
             <ion-label class="ion-text-wrap">
-              <h2>My mix</h2>
-              <p>All your topics</p>
+              <h2>{{ tr('My mix') }}</h2>
+              <p>{{ tr('All your topics') }}</p>
             </ion-label>
           </ion-item>
           @for (topic of topics(); track topic.id) {
             <ion-item button class="topic" [disabled]="starting()" (click)="start(topic.id)">
               <dt-topic-icon slot="start" [topic]="topic" />
               <ion-label class="ion-text-wrap"
-                ><h2>{{ topic.name }}</h2></ion-label
+                ><h2>{{ tr(topic.name) }}</h2></ion-label
               >
               @if (s.dueByTopic[topic.id]; as due) {
-                <ion-note slot="end">{{ due }} to review</ion-note>
+                <ion-note slot="end">{{ tr('{n} to review', { n: due }) }}</ion-note>
               }
             </ion-item>
           }
         </ion-list>
       } @else if (failed()) {
         <div class="intro">
-          <p role="alert">Something went wrong loading practice.</p>
-          <ion-button fill="outline" (click)="load()">Try again</ion-button>
+          <p role="alert">{{ tr('Something went wrong loading practice.') }}</p>
+          <ion-button fill="outline" (click)="load()">{{ tr('Try again') }}</ion-button>
         </div>
       } @else {
-        <div class="intro"><ion-spinner name="dots" aria-label="Loading practice" /></div>
+        <div class="intro">
+          <ion-spinner name="dots" [attr.aria-label]="tr('Loading practice')" />
+        </div>
       }
     </ion-content>
   `,
@@ -142,6 +150,8 @@ import { TopicIcon } from '../ui/topic-icon';
   `,
 })
 export class PracticePage {
+  protected readonly tr = tr;
+  protected readonly plural = plural;
   private readonly game = inject(GameService);
   private readonly router = inject(Router);
 
@@ -174,7 +184,7 @@ export class PracticePage {
   }
 
   protected roundName(topicId: number | null): string {
-    return topicId === null ? 'My mix' : (this.game.topic(topicId)?.name ?? '');
+    return tr(topicId === null ? 'My mix' : (this.game.topic(topicId)?.name ?? ''));
   }
 
   protected async start(topicId: number | null): Promise<void> {
@@ -189,8 +199,8 @@ export class PracticePage {
     } catch (error) {
       this.message.set(
         error instanceof NoQuestionsError
-          ? 'There aren’t enough questions left for a round. Pick more topics in Profile.'
-          : 'Couldn’t start a round. Please try again.',
+          ? tr('There aren’t enough questions left for a round. Pick more topics in Profile.')
+          : tr('Couldn’t start a round. Please try again.'),
       );
     } finally {
       this.starting.set(false);

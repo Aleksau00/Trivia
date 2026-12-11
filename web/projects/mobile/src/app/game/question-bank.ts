@@ -23,3 +23,26 @@ export const QUESTION_BANK = new InjectionToken<QuestionBankLoader>('QUESTION_BA
   providedIn: 'root',
   factory: () => loadBundledQuestions,
 });
+
+/** A question's Serbian text. The options are in the same order as the English ones. */
+export interface Translation {
+  prompt: string;
+  options: string[];
+  explanation: string;
+}
+
+/** Serbian text by question id (PRD FR-L3). */
+export type Translations = Record<string, Translation>;
+
+export async function loadBundledTranslations(): Promise<Translations> {
+  const response = await fetch('content/questions.sr.json');
+  if (!response.ok) {
+    throw new Error(`Couldn't read the translations (${response.status}).`);
+  }
+  return (await response.json()) as Translations;
+}
+
+export const TRANSLATIONS = new InjectionToken<() => Promise<Translations>>('TRANSLATIONS', {
+  providedIn: 'root',
+  factory: () => loadBundledTranslations,
+});

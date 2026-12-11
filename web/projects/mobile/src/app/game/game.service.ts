@@ -34,9 +34,11 @@ import {
   reviewFromAttempts,
   roundXp,
 } from './practice-engine';
+import { Language, language, phoneLanguage } from '../core/i18n';
+import { serbianPool } from './localize';
 import { PROGRESS_STORE } from './progress-store';
 import { Achievement, dailyXp, earnedBy, Progression, progression, streak } from './progression';
-import { QUESTION_BANK } from './question-bank';
+import { QUESTION_BANK, TRANSLATIONS, Translations } from './question-bank';
 
 export interface TodaySummary {
   date: string;
@@ -180,9 +182,11 @@ export interface PracticeAnswerResult {
 @Injectable({ providedIn: 'root' })
 export class GameService {
   private readonly loadQuestions = inject(QUESTION_BANK);
+  private readonly loadTranslations = inject(TRANSLATIONS);
   private readonly store = inject(PROGRESS_STORE);
 
   private questions: Question[] = [];
+  private translations: Translations = {};
   private progress: Progress = emptyProgress();
   private loading: Promise<void> | null = null;
 
@@ -250,12 +254,28 @@ export class GameService {
       today,
       history: done.filter((a) => a.date >= since).map((a) => ({ date: a.date, score: score(a) })),
       played: done.length,
-      averageScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
+      averageScore: scores.length
+        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
+        : 0,
       bestScore: Math.max(0, ...scores),
       perfectDays: done.filter((a) => correctCount(a) === a.slots.length).length,
       answered: topics.reduce((sum, t) => sum + t.answered, 0),
       correct: topics.reduce((sum, t) => sum + t.correct, 0),
     };
+  }
+
+  async setLanguage(value: Language): Promise<void> {
+    await this.ready();
+    this.progress.language = value;
+    language.set(value);
+    await this.save();
+  }
+
+  /** The questions in the current language. Saved slots keep the text they were played in (FR-L5). */
+  private pool(): Question[] {
+    return language() === 'sr'
+      ? serbianPool(this.questions, this.translations, this.progress.seen)
+      : this.questions;
   }
 
   async setExtendedTime(on: boolean): Promise<void> {
@@ -287,7 +307,11 @@ export class GameService {
     } catch {
       return false;
     }
-    if (data?.version !== 1 || !Array.isArray(data.interests) || typeof data.attempts !== 'object') {
+    if (
+      data?.version !== 1 ||
+      !Array.isArray(data.interests) ||
+      typeof data.attempts !== 'object'
+    ) {
       return false;
     }
     // What was there is kept aside, in case the wrong file was picked.
@@ -323,7 +347,7 @@ export class GameService {
     await this.ready();
     const date = localDate();
     if (!this.progress.attempts[date]) {
-      this.progress.attempts[date] = composeDaily(this.questions, this.progress, date, Math.random);
+      this.progress.attempts[date] = composeDaily(this.pool(), this.progress, date, Math.random);
       this.progress.attempts[date].extendedTime = this.progress.extendedTime;
       await this.save();
     }
@@ -444,7 +468,7 @@ export class GameService {
     await this.ready();
     const date = localDate();
     await this.current(date);
-    const due = dueReviews(this.questions, this.progress, date);
+    const due = dueReviews(this.pool(), this.progress, date);
     const dueByTopic: Record<number, number> = {};
     for (const question of due) {
       dueByTopic[question.topicId] = (dueByTopic[question.topicId] ?? 0) + 1;
@@ -467,7 +491,7 @@ export class GameService {
     const date = localDate();
     await this.current(date);
     this.progress.practiceRound = composePractice(
-      this.questions,
+      this.pool(),
       this.progress,
       topicId,
       date,
@@ -581,7 +605,13 @@ export class GameService {
   }
 
   private async load(): Promise<void> {
-    const [bank, saved] = await Promise.all([this.loadQuestions(), this.store.load()]);
+    const [bank, saved, translations] = await Promise.all([
+      this.loadQuestions(),
+      this.store.load(),
+      // Without them the game still works, in English.
+      this.loadTranslations().catch(() => ({})),
+    ]);
+    this.translations = translations;
     this.questions = bank.questions;
     this.progress = await this.read(saved);
     this.topics.set(bank.topics);
@@ -596,6 +626,7 @@ export class GameService {
 
   /** Pushes the saved settings to the screens. */
   private publish(): void {
+    language.set(this.progress.language ?? phoneLanguage());
     this.extendedTime.set(this.progress.extendedTime);
     this.reduceMotion.set(this.progress.reduceMotion);
     this.interests.set(this.progress.interests);
