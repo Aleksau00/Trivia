@@ -1,0 +1,193 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tile,
+.card {
+  border-radius: var(--dt-radius-card);
+  background: var(--dt-card);
+  box-shadow: var(--dt-shadow-card);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 4px;
+
+  ion-icon {
+    font-size: 1.5rem;
+  }
+
+  strong {
+    font-size: 1.75rem;
+  }
+}
+
+.flame {
+  color: var(--ion-color-secondary-shade);
+}
+
+.ice {
+  color: var(--ion-color-primary);
+}
+
+.card {
+  margin-bottom: 16px;
+  padding: 16px;
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 1.15rem;
+  }
+
+  > p {
+    margin: 8px 0 0;
+  }
+}
+
+.bar {
+  height: 10px;
+  border-radius: var(--dt-radius-pill);
+  background: var(--dt-edge);
+  overflow: hidden;
+
+  i {
+    display: block;
+    height: 100%;
+    background: var(--ion-color-primary);
+  }
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid var(--dt-edge);
+    font-size: 0.875rem;
+  }
+
+  li.played {
+    border-color: var(--ion-color-secondary);
+    background: var(--ion-color-secondary);
+    color: var(--ion-color-secondary-contrast);
+    font-size: 1.25rem;
+  }
+
+  li.frozen {
+    border-color: var(--ion-color-primary);
+    color: var(--ion-color-primary);
+    font-size: 1.25rem;
+  }
+
+  li.missed {
+    border-style: dashed;
+  }
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 72px;
+  margin-bottom: 12px;
+
+  i {
+    flex: 1;
+    max-width: 16px;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--ion-color-primary);
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+
+  dt {
+    font-size: 0.875rem;
+    color: var(--ion-color-medium);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+}
+
+.topic {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+
+  > div {
+    flex: 1;
+  }
+
+  .name {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 4px;
+  }
+
+  .detail {
+    margin: 4px 0 0;
+    font-size: 0.875rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.achievements {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--ion-color-medium);
+
+    ion-icon {
+      flex: none;
+      font-size: 1.5rem;
+    }
+  }
+
+  li.earned {
+    color: var(--ion-text-color);
+
+    ion-icon {
+      color: var(--ion-color-secondary-shade);
+    }
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 0.875rem;
+  }
+}

@@ -145,3 +145,19 @@ ion-list.dt-cards {
     transform: none;
   }
 }
+
+// The same, switched on in Profile.
+html.dt-reduce-motion {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  dt-confetti {
+    display: none;
+  }
+}

@@ -1,0 +1,159 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/today" />
+    </ion-buttons>
+    <ion-title>Your progress</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (data(); as d) {
+    <section class="tiles" aria-label="Streak">
+      <div class="tile">
+        <ion-icon name="flame" class="flame" aria-hidden="true" />
+        <strong data-testid="streak">{{ d.streak.current }}</strong>
+        <span>day streak</span>
+      </div>
+      <div class="tile">
+        <ion-icon name="trophy" class="flame" aria-hidden="true" />
+        <strong>{{ d.streak.longest }}</strong>
+        <span>longest</span>
+      </div>
+      <div class="tile">
+        <ion-icon name="snow" class="ice" aria-hidden="true" />
+        <strong>{{ d.streak.freezes }}</strong>
+        <span>freezes</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Level {{ d.level.level }}</h2>
+      <div
+        class="bar"
+        role="progressbar"
+        aria-label="XP towards the next level"
+        [attr.aria-valuenow]="d.level.into"
+        [attr.aria-valuemax]="d.level.needed"
+      >
+        <i [style.width.%]="(d.level.into / d.level.needed) * 100"></i>
+      </div>
+      <p>
+        {{ d.level.into }} / {{ d.level.needed }} XP to level {{ d.level.level + 1 }} ·
+        {{ d.xp }} XP in total
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Streak calendar</h2>
+      <ol class="calendar">
+        @for (day of calendar(); track day.date) {
+          <li [class]="day.mark" [attr.aria-label]="day.label">
+            @if (day.mark === 'played') {
+              <ion-icon name="flame" aria-hidden="true" />
+            } @else if (day.mark === 'frozen') {
+              <ion-icon name="snow" aria-hidden="true" />
+            } @else {
+              <span aria-hidden="true">{{ day.day }}</span>
+            }
+          </li>
+        }
+      </ol>
+      <p class="legend">
+        <ion-icon name="flame" aria-hidden="true" /> played
+        <ion-icon name="snow" aria-hidden="true" /> freeze used
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Daily scores</h2>
+      @if (d.history.length > 0) {
+        <div
+          class="chart"
+          role="img"
+          [attr.aria-label]="'Scores of your last ' + d.history.length + ' dailies'"
+        >
+          @for (day of d.history; track day.date) {
+            <i [style.height.%]="(day.score / maxScore) * 100"></i>
+          }
+        </div>
+      }
+      <dl>
+        <div>
+          <dt>Played</dt>
+          <dd>{{ d.played }}</dd>
+        </div>
+        <div>
+          <dt>Average</dt>
+          <dd>{{ d.averageScore }}</dd>
+        </div>
+        <div>
+          <dt>Best</dt>
+          <dd>{{ d.bestScore }}</dd>
+        </div>
+        <div>
+          <dt>Perfect days</dt>
+          <dd>{{ d.perfectDays }}</dd>
+        </div>
+        <div>
+          <dt>Answered</dt>
+          <dd>{{ d.answered }}</dd>
+        </div>
+        <div>
+          <dt>Accuracy</dt>
+          <dd>{{ percent(d.correct, d.answered) ?? 0 }}%</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Topics</h2>
+      @for (t of topics(); track t.topic.id) {
+        <div class="topic">
+          <dt-topic-icon [topic]="t.topic" />
+          <div>
+            <p class="name">
+              <strong>{{ t.topic.name }}</strong> <span>{{ t.rank }}</span>
+            </p>
+            <div class="bar" aria-hidden="true">
+              <i [style.width.%]="t.share * 100" [style.background]="t.topic.accentColor"></i>
+            </div>
+            <p class="detail">
+              {{ t.mastery }}
+              @if (t.next !== null) {
+                / {{ t.next }}
+              }
+              mastery points · {{ t.answered }} answered
+              @if (t.accuracy !== null) {
+                · {{ t.accuracy }}% right
+              }
+              @if (t.recent !== null) {
+                ({{ t.recent }}% lately)
+              }
+            </p>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Achievements · {{ earnedCount() }} of {{ d.achievements.length }}</h2>
+      <ul class="achievements">
+        @for (a of d.achievements; track a.id) {
+          <li [class.earned]="a.earned">
+            <ion-icon [name]="a.earned ? 'trophy' : 'lock-closed'" aria-hidden="true" />
+            <div>
+              <strong>{{ a.name }}</strong>
+              <p>{{ a.description }} · {{ a.xp }} XP{{ a.earned ? ' · Earned' : '' }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  } @else if (failed()) {
+    <p role="alert">Couldn't load your progress.</p>
+    <ion-button fill="outline" (click)="load()">Try again</ion-button>
+  } @else {
+    <ion-spinner name="dots" aria-label="Loading your progress" />
+  }
+</ion-content>

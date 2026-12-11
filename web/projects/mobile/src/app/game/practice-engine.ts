@@ -169,6 +169,13 @@ export function answerPractice(progress: Progress, slotIndex: number, choice: nu
   const slot = round.slots[slotIndex];
   slot.choice = choice;
   recordReview(progress, slot.questionId, choice === slot.correct, date);
+  const day = (progress.practiceLog[date] ??= {});
+  const tally = (day[slot.topicId] ??= { answered: 0, correct: 0, mastery: 0 });
+  tally.answered++;
+  if (choice === slot.correct) {
+    tally.correct++;
+    tally.mastery += GAME_CONFIG.mastery.points[slot.difficulty];
+  }
   if (currentPracticeIndex(round) === -1) {
     progress.practiceRoundsCompleted++;
     progress.practiceXp += roundXp(round);

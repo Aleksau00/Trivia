@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { GameService } from '../game/game.service';
-import { reminderTimes } from '../game/reminders';
+import { atRiskTime, reminderTimes } from '../game/reminders';
 import { NOTIFIER } from './notifier';
 
 /** Keeps the phone's scheduled reminders in step with the settings and today's challenge (PRD §10). */
@@ -39,8 +39,11 @@ export class ReminderService {
     const today = await this.game.today();
     const { enabled, time } = this.game.reminder();
     const on = enabled && (await this.notifier.allowed());
+    const now = new Date();
+    const done = today.status === 'completed';
     await this.notifier.replace(
-      on ? reminderTimes(new Date(), time, today.status === 'completed') : [],
+      on ? reminderTimes(now, time, done) : [],
+      on ? atRiskTime(now, today.streak, done) : null,
     );
   }
 }

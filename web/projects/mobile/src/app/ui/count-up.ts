@@ -19,7 +19,10 @@ export class CountUp {
 
   private run(target: number): void {
     this.stop();
-    if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches !== true) {
+    if (
+      globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches !== true ||
+      document.documentElement.classList.contains('dt-reduce-motion')
+    ) {
       this.shown.set(target);
       return;
     }

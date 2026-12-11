@@ -64,6 +64,8 @@ export interface Attempt {
   date: string;
   status: AttemptStatus;
   slots: Slot[];
+  /** True when this challenge was started with the extended-time option on. */
+  extendedTime?: boolean;
 }
 
 export interface HiddenQuestion {
@@ -118,6 +120,16 @@ export interface Progress {
   /** Sound effects and vibration. */
   soundsOn: boolean;
   reminder: ReminderSettings;
+  /** Practice answers by date and then topic id, for stats and mastery. */
+  practiceLog: Record<string, Record<string, Tally>>;
+  extendedTime: boolean;
+  reduceMotion: boolean;
+}
+
+export interface Tally {
+  answered: number;
+  correct: number;
+  mastery: number;
 }
 
 /** The daily reminder (PRD §10). */
@@ -142,6 +154,9 @@ export function emptyProgress(): Progress {
     practiceRoundsCompleted: 0,
     practiceXp: 0,
     soundsOn: true,
+    practiceLog: {},
+    extendedTime: false,
+    reduceMotion: false,
     reminder: { enabled: false, time: GAME_CONFIG.notifications.reminderDefault, offered: false },
   };
 }

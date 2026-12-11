@@ -1,5 +1,5 @@
 import { GAME_CONFIG } from './game-config';
-import { reminderTimes } from './reminders';
+import { atRiskTime, reminderTimes } from './reminders';
 
 describe('reminderTimes', () => {
   const noon = new Date(2026, 11, 10, 12, 0);
@@ -18,5 +18,18 @@ describe('reminderTimes', () => {
 
   it('starts tomorrow when the time has passed', () => {
     expect(reminderTimes(noon, '08:30', false)[0]).toEqual(new Date(2026, 11, 11, 8, 30));
+  });
+});
+
+describe('atRiskTime', () => {
+  const noon = new Date(2026, 11, 10, 12, 0);
+
+  it('nudges at 21:00 when a streak of 2 or more is unplayed (FR-N3)', () => {
+    expect(atRiskTime(noon, 2, false)).toEqual(new Date(2026, 11, 10, 21, 0));
+    expect(atRiskTime(noon, 1, false)).toBeNull();
+  });
+
+  it('moves to tomorrow once today is done', () => {
+    expect(atRiskTime(noon, 5, true)).toEqual(new Date(2026, 11, 11, 21, 0));
   });
 });

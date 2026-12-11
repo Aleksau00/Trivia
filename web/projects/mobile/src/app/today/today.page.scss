@@ -91,3 +91,35 @@
     color: var(--dt-on-night);
   }
 }
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: var(--dt-radius-button);
+  background: var(--dt-card);
+  box-shadow: var(--dt-shadow-card);
+  color: var(--ion-text-color);
+  text-decoration: none;
+
+  > ion-icon {
+    font-size: 1.5rem;
+    color: var(--ion-color-secondary-shade);
+  }
+
+  .freezes,
+  .more {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .more {
+    margin-inline-start: auto;
+    color: var(--ion-color-primary);
+  }
+}

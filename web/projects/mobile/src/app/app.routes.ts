@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./practice/practice-play.page').then((m) => m.PracticePlayPage),
   },
   {
+    path: 'stats',
+    canActivate: [interestsGuard],
+    loadComponent: () => import('./stats/stats.page').then((m) => m.StatsPage),
+  },
+  {
     path: '',
     canActivate: [interestsGuard],
     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.TAB_ROUTES),

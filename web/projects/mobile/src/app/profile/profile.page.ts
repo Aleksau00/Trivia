@@ -15,6 +15,8 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { FeedbackService } from '../core/feedback.service';
+import { ShareService } from '../core/share.service';
+import { localDate } from '../game/daily-engine';
 import { ReminderService } from '../core/reminder.service';
 import { GameService } from '../game/game.service';
 import { Owl } from '../ui/owl';
@@ -46,6 +48,13 @@ import { Owl } from '../ui/owl';
     </ion-header>
     <ion-content [fullscreen]="true">
       <ion-list lines="none" class="dt-cards">
+        <ion-item button routerLink="/stats" detail="true">
+          <ion-label>
+            <h2>Your progress</h2>
+            <p>Streak, level, topics and achievements</p>
+          </ion-label>
+        </ion-item>
+
         <ion-list-header>
           <ion-label>Settings</ion-label>
         </ion-list-header>
@@ -81,6 +90,17 @@ import { Owl } from '../ui/owl';
           </ion-item>
         }
 
+        <ion-item>
+          <ion-toggle [checked]="extendedTime()" (ionChange)="setExtendedTime($event.detail.checked)">
+            Extra time (30 seconds)
+          </ion-toggle>
+        </ion-item>
+        <ion-item>
+          <ion-toggle [checked]="reduceMotion()" (ionChange)="setReduceMotion($event.detail.checked)">
+            Reduce motion
+          </ion-toggle>
+        </ion-item>
+
         <ion-list-header>
           <ion-label>Your topics</ion-label>
         </ion-list-header>
@@ -90,6 +110,21 @@ import { Owl } from '../ui/owl';
             >Edit</ion-button
           >
         </ion-item>
+
+        <ion-list-header>
+          <ion-label>Backup</ion-label>
+        </ion-list-header>
+        <ion-item>
+          <ion-label class="ion-text-wrap">Keep a copy of your progress somewhere safe.</ion-label>
+          <ion-button slot="end" fill="clear" (click)="saveBackup()">Save</ion-button>
+          <ion-button slot="end" fill="clear" (click)="file.click()">Restore</ion-button>
+          <input #file type="file" accept=".json,application/json" hidden (change)="restore(file)" />
+        </ion-item>
+        @if (backupNote()) {
+          <ion-item>
+            <ion-label class="ion-text-wrap" role="status">{{ backupNote() }}</ion-label>
+          </ion-item>
+        }
 
         <ion-list-header>
           <ion-label>Questions you marked as wrong</ion-label>
@@ -126,6 +161,11 @@ export class ProfilePage {
 
   private readonly feedback = inject(FeedbackService);
   private readonly reminders = inject(ReminderService);
+  private readonly sharing = inject(ShareService);
+
+  protected readonly extendedTime = this.game.extendedTime;
+  protected readonly reduceMotion = this.game.reduceMotion;
+  protected readonly backupNote = signal('');
 
   protected readonly hidden = this.game.hidden;
   protected readonly soundsOn = this.game.soundsOn;
@@ -144,6 +184,37 @@ export class ProfilePage {
 
   constructor() {
     void this.game.ready().catch(() => undefined);
+  }
+
+  protected async setExtendedTime(on: boolean): Promise<void> {
+    if (on !== this.extendedTime()) {
+      await this.game.setExtendedTime(on);
+    }
+  }
+
+  protected async setReduceMotion(on: boolean): Promise<void> {
+    if (on !== this.reduceMotion()) {
+      await this.game.setReduceMotion(on);
+    }
+  }
+
+  protected async saveBackup(): Promise<void> {
+    const saved = await this.sharing.file(
+      `daily-trivia-backup-${localDate()}.json`,
+      await this.game.backup(),
+    );
+    this.backupNote.set(saved ? '' : 'The backup wasn’t saved.');
+  }
+
+  protected async restore(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !confirm('Replace your current progress with this backup?')) {
+      return;
+    }
+    const restored = await this.game.restore(await file.text());
+    this.backupNote.set(restored ? 'Progress restored.' : 'That file isn’t a Daily Trivia backup.');
+    await this.reminders.sync();
   }
 
   protected async setReminder(on: boolean): Promise<void> {
