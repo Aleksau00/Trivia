@@ -16,7 +16,9 @@ import {
 import { addIcons } from 'ionicons';
 import { FeedbackService } from '../core/feedback.service';
 import { ReminderService } from '../core/reminder.service';
-import { checkmarkCircle, closeCircle, timeOutline } from 'ionicons/icons';
+import { ShareService } from '../core/share.service';
+import { shareCard } from '../game/share-card';
+import { checkmarkCircle, closeCircle, flame, shareSocial, timeOutline, trophy } from 'ionicons/icons';
 import { localDate } from '../game/daily-engine';
 import { DailyResult, GameService, ResultSlot } from '../game/game.service';
 import { Confetti } from '../ui/confetti';
@@ -54,7 +56,7 @@ import { difficultyLabel } from './play.page';
 
     <ion-content class="ion-padding">
       @if (result(); as r) {
-        @if (r.correctCount === r.questionCount) {
+        @if (r.correctCount === r.questionCount || r.streakRecord) {
           <dt-confetti />
         }
         <dt-owl class="dt-bounce-in" [pose]="owlPose(r)" [says]="owlSays(r)" />
@@ -71,6 +73,29 @@ import { difficultyLabel } from './play.page';
             {{ r.correctCount }} of {{ r.questionCount }} correct ·
             {{ seconds(r.totalElapsedMs) }} s in total
           </p>
+        </section>
+
+        <section class="rewards dt-slide-up">
+          <p>
+            <ion-icon name="flame" aria-hidden="true" />
+            <strong>{{ r.streak }}-day streak{{ r.streakRecord ? ', a new record!' : '' }}</strong>
+          </p>
+          <p><strong>+{{ r.xp }} XP</strong></p>
+          @for (a of r.achievements; track a.id) {
+            <p class="dt-bounce-in">
+              <ion-icon name="trophy" aria-hidden="true" />
+              <span>
+                <strong>{{ a.name }}</strong> unlocked · +{{ a.xp }} XP
+              </span>
+            </p>
+          }
+          <ion-button expand="block" color="secondary" (click)="share(r)">
+            <ion-icon slot="start" name="share-social" aria-hidden="true" />
+            Share
+          </ion-button>
+          @if (shareNote()) {
+            <p role="status">{{ shareNote() }}</p>
+          }
         </section>
 
         @if (offerReminder()) {
@@ -167,6 +192,24 @@ import { difficultyLabel } from './play.page';
       font-size: 1.25rem;
       font-weight: 600;
     }
+    .rewards {
+      margin: 0 0 16px;
+      padding: 16px;
+      border-radius: var(--dt-radius-card);
+      background: var(--dt-card);
+      box-shadow: var(--dt-shadow-card);
+    }
+    .rewards p {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+    .rewards p ion-icon {
+      flex: none;
+      font-size: 1.4rem;
+      color: var(--ion-color-secondary-shade);
+    }
     .offer {
       margin: 0 0 16px;
       padding: 16px;
@@ -201,6 +244,8 @@ export class ResultPage {
   private readonly router = inject(Router);
   private readonly feedback = inject(FeedbackService);
   private readonly reminders = inject(ReminderService);
+  private readonly sharing = inject(ShareService);
+  protected readonly shareNote = signal('');
 
   /** Offered once, after a finished challenge (FR-N4). */
   protected readonly offerReminder = computed(() => !this.game.reminder().offered);
@@ -214,7 +259,12 @@ export class ResultPage {
   protected readonly difficultyLabel = difficultyLabel;
 
   constructor() {
-    addIcons({ checkmarkCircle, closeCircle, timeOutline });
+    addIcons({ checkmarkCircle, closeCircle, timeOutline, flame, trophy, shareSocial });
+  }
+
+  protected async share(result: DailyResult): Promise<void> {
+    const outcome = await this.sharing.text(shareCard(result));
+    this.shareNote.set(outcome === 'copied' ? 'Copied. Paste it anywhere.' : '');
   }
 
   protected reminderTime(): string {

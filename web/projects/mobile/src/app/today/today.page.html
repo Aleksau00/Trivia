@@ -11,6 +11,20 @@
     </ion-toolbar>
   </ion-header>
 
+  @if (today(); as t) {
+    <a class="streak" routerLink="/stats">
+      <ion-icon name="flame" aria-hidden="true" />
+      <strong>{{ t.streak }}-day streak</strong>
+      @if (t.freezes > 0) {
+        <span class="freezes">
+          <ion-icon name="snow" aria-hidden="true" /> {{ t.freezes }}
+          {{ t.freezes === 1 ? 'freeze' : 'freezes' }}
+        </span>
+      }
+      <span class="more">Progress <ion-icon name="chevron-forward" aria-hidden="true" /></span>
+    </a>
+  }
+
   <dt-owl class="greeting" [pose]="owl().pose" [says]="owl().says" />
 
   <ion-card class="daily-card dt-slide-up">

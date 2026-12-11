@@ -257,3 +257,44 @@ describe('GameService', () => {
     expect(reopened.soundsOn()).toBe(false);
   });
 });
+
+describe('backup', () => {
+  it('restores a saved backup and refuses anything else', async () => {
+    const open = () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: QUESTION_BANK, useValue: async () => testBank() },
+          { provide: PROGRESS_STORE, useValue: new MemoryStore() },
+        ],
+      });
+      return TestBed.inject(GameService);
+    };
+    const old = open();
+    await old.saveInterests([3]);
+    const backup = await old.backup();
+    const fresh = open();
+
+    expect(await fresh.restore('not a backup')).toBe(false);
+    expect(await fresh.restore(backup)).toBe(true);
+    expect(fresh.interests()).toEqual([3]);
+  });
+
+  it('gives half as long again with extra time on (FR-D5)', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: QUESTION_BANK, useValue: async () => testBank() },
+        { provide: PROGRESS_STORE, useValue: new MemoryStore() },
+      ],
+    });
+    const game = TestBed.inject(GameService);
+    await game.saveInterests([1]);
+    await game.setExtendedTime(true);
+    await game.start();
+
+    const next = await game.nextQuestion();
+
+    expect(next.kind === 'question' && next.question.timeLimitMs).toBe(30_000);
+  });
+});

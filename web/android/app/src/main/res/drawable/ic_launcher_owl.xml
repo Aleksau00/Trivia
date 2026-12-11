@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hoot, for the app icon and splash screen. Same drawing as ui/owl.ts. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.56"
+        android:scaleY="0.56"
+        android:translateX="20.4"
+        android:translateY="19.3">
+        <!-- feet -->
+        <path android:fillColor="#FF8A3D" android:pathData="M42,106l-6,9h8l3,-5 3,5h8l-6,-9zM70,106l-6,9h8l3,-5 3,5h8l-6,-9z" />
+        <!-- body -->
+        <path android:fillColor="#8E73FF" android:strokeColor="#1D1250" android:strokeWidth="3.5" android:strokeLineJoin="round"
+            android:pathData="M26,34L22,8l24,13q14,-5 28,0L98,8l-4,26q10,14 10,36c0,26 -20,40 -44,40S16,96 16,70q0,-22 10,-36z" />
+        <!-- belly -->
+        <path android:fillColor="#D9CFFF" android:pathData="M35,87a25,20 0,1 0,50 0a25,20 0,1 0,-50 0z" />
+        <!-- eyes -->
+        <path android:fillColor="#FFFFFF" android:strokeColor="#1D1250" android:strokeWidth="3.5"
+            android:pathData="M24,50a18,18 0,1 0,36 0a18,18 0,1 0,-36 0zM60,50a18,18 0,1 0,36 0a18,18 0,1 0,-36 0z" />
+        <path android:fillColor="#1F1A36" android:pathData="M37,51a8,8 0,1 0,16 0a8,8 0,1 0,-16 0zM67,51a8,8 0,1 0,16 0a8,8 0,1 0,-16 0z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M45.5,48a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0zM75.5,48a2.5,2.5 0,1 0,5 0a2.5,2.5 0,1 0,-5 0z" />
+        <!-- beak -->
+        <path android:fillColor="#FF8A3D" android:strokeColor="#1D1250" android:strokeWidth="3" android:strokeLineJoin="round" android:pathData="M52,63h16l-8,13z" />
+    </group>
+</vector>

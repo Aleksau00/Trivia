@@ -8,11 +8,12 @@ export interface Notifier {
   allowed(): Promise<boolean>;
   /** Shows the system's permission prompt if the player hasn't answered it yet. */
   ask(): Promise<boolean>;
-  /** Cancels every scheduled reminder, then schedules one at each of `times`. */
-  replace(times: readonly Date[]): Promise<void>;
+  /** Cancels everything scheduled, then schedules a reminder at each of `times` and the streak nudge. */
+  replace(times: readonly Date[], atRisk: Date | null): Promise<void>;
 }
 
 const IDS = Array.from({ length: GAME_CONFIG.notifications.daysScheduled }, (_, i) => i + 1);
+const AT_RISK_ID = 100;
 
 /** Local notifications on Android (PRD FR-N1). The browser has none, so there it never allows them. */
 export class DeviceNotifier implements Notifier {
@@ -30,24 +31,33 @@ export class DeviceNotifier implements Notifier {
     );
   }
 
-  async replace(times: readonly Date[]): Promise<void> {
+  async replace(times: readonly Date[], atRisk: Date | null): Promise<void> {
     if (!Capacitor.isNativePlatform()) {
       return;
     }
-    await LocalNotifications.cancel({ notifications: IDS.map((id) => ({ id })) });
-    if (times.length > 0) {
-      await LocalNotifications.schedule({
-        notifications: times.map((at, i) => ({
-          id: IDS[i],
-          title: 'Hoot is waiting',
-          body: 'Today’s five questions are ready.',
-          // Inexact is enough for a reminder, and needs no extra permission (FR-N5).
-          schedule: { at, allowWhileIdle: true },
-          isExactNotification: false,
-        })),
-      });
+    await LocalNotifications.cancel({ notifications: [...IDS, AT_RISK_ID].map((id) => ({ id })) });
+    const notifications = times.map((at, i) =>
+      notification(IDS[i], at, 'Hoot is waiting', 'Today’s five questions are ready.'),
+    );
+    if (atRisk) {
+      notifications.push(
+        notification(
+          AT_RISK_ID,
+          atRisk,
+          'Your streak is at risk!',
+          'Play before midnight to keep it.',
+        ),
+      );
+    }
+    if (notifications.length > 0) {
+      await LocalNotifications.schedule({ notifications });
     }
   }
+}
+
+/** Inexact is enough for a reminder, and needs no extra permission (FR-N5). */
+function notification(id: number, at: Date, title: string, body: string) {
+  return { id, title, body, schedule: { at, allowWhileIdle: true }, isExactNotification: false };
 }
 
 export const NOTIFIER = new InjectionToken<Notifier>('NOTIFIER', {

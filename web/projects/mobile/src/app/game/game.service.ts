@@ -9,8 +9,9 @@ import {
   maxScore,
   recordAnswer,
   score,
+  timeLimitMs,
 } from './daily-engine';
-import { GAME_CONFIG, TIME_LIMIT_MS } from './game-config';
+import { GAME_CONFIG } from './game-config';
 import {
   Attempt,
   AttemptStatus,
@@ -24,6 +25,7 @@ import {
   Topic,
 } from './model';
 import {
+  addDays,
   answerPractice,
   composePractice,
   currentPracticeIndex,
@@ -33,6 +35,7 @@ import {
   roundXp,
 } from './practice-engine';
 import { PROGRESS_STORE } from './progress-store';
+import { Achievement, dailyXp, earnedBy, Progression, progression, streak } from './progression';
 import { QUESTION_BANK } from './question-bank';
 
 export interface TodaySummary {
@@ -43,6 +46,8 @@ export interface TodaySummary {
   score: number;
   correctCount: number;
   maxScore: number;
+  streak: number;
+  freezes: number;
   /** How each question went, in order. */
   marks: ('right' | 'wrong' | 'open')[];
 }
@@ -95,6 +100,30 @@ export interface DailyResult {
   questionCount: number;
   totalElapsedMs: number;
   slots: ResultSlot[];
+  /** The streak as it stood at the end of that day. */
+  streak: number;
+  /** True when that day set a new longest streak. */
+  streakRecord: boolean;
+  xp: number;
+  /** Achievements that day's challenge unlocked. */
+  achievements: Achievement[];
+}
+
+export interface DailyScore {
+  date: string;
+  score: number;
+}
+
+export interface Overview extends Progression {
+  today: string;
+  /** Finished dailies of the last 30 days, oldest first. */
+  history: DailyScore[];
+  played: number;
+  averageScore: number;
+  bestScore: number;
+  perfectDays: number;
+  answered: number;
+  correct: number;
 }
 
 export interface PracticeSummary {
@@ -162,6 +191,8 @@ export class GameService {
   readonly hidden = signal<readonly HiddenQuestion[]>([]);
   readonly attribution = signal('');
   readonly soundsOn = signal(true);
+  readonly extendedTime = signal(false);
+  readonly reduceMotion = signal(false);
   readonly reminder = signal<ReminderSettings>(emptyProgress().reminder);
 
   /** Loads the questions and progress once. A failed load can be retried. */
@@ -202,6 +233,71 @@ export class GameService {
     await this.save();
   }
 
+  /** Everything the progress screen shows (PRD §6.3). */
+  async overview(): Promise<Overview> {
+    await this.ready();
+    const today = localDate();
+    await this.current(today);
+    const all = progression(this.progress, today);
+    const done = Object.values(this.progress.attempts)
+      .filter((a) => a.status === 'completed')
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const scores = done.map(score);
+    const since = addDays(today, 1 - GAME_CONFIG.stats.recentDays);
+    const topics = [...all.topics.values()];
+    return {
+      ...all,
+      today,
+      history: done.filter((a) => a.date >= since).map((a) => ({ date: a.date, score: score(a) })),
+      played: done.length,
+      averageScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
+      bestScore: Math.max(0, ...scores),
+      perfectDays: done.filter((a) => correctCount(a) === a.slots.length).length,
+      answered: topics.reduce((sum, t) => sum + t.answered, 0),
+      correct: topics.reduce((sum, t) => sum + t.correct, 0),
+    };
+  }
+
+  async setExtendedTime(on: boolean): Promise<void> {
+    await this.ready();
+    this.progress.extendedTime = on;
+    this.extendedTime.set(on);
+    await this.save();
+  }
+
+  async setReduceMotion(on: boolean): Promise<void> {
+    await this.ready();
+    this.progress.reduceMotion = on;
+    this.reduceMotion.set(on);
+    await this.save();
+  }
+
+  /** All saved progress as text, for a backup file. */
+  async backup(): Promise<string> {
+    await this.ready();
+    return JSON.stringify(this.progress);
+  }
+
+  /** Replaces all progress with a backup's. Returns false, changing nothing, if it isn't one. */
+  async restore(text: string): Promise<boolean> {
+    await this.ready();
+    let data: Partial<Progress>;
+    try {
+      data = JSON.parse(text) as Partial<Progress>;
+    } catch {
+      return false;
+    }
+    if (data?.version !== 1 || !Array.isArray(data.interests) || typeof data.attempts !== 'object') {
+      return false;
+    }
+    // What was there is kept aside, in case the wrong file was picked.
+    await this.store.setAside(JSON.stringify(this.progress));
+    this.progress = await this.read(text);
+    this.publish();
+    await this.save();
+    return true;
+  }
+
   async today(): Promise<TodaySummary> {
     await this.ready();
     const date = localDate();
@@ -214,6 +310,7 @@ export class GameService {
       score: attempt ? score(attempt) : 0,
       correctCount: attempt ? correctCount(attempt) : 0,
       maxScore: maxScore(),
+      ...this.streakToday(date),
       marks: GAME_CONFIG.daily.slots.map((_, i) => {
         const answer = attempt?.slots[i]?.answer;
         return answer ? (answer.isCorrect ? 'right' : 'wrong') : 'open';
@@ -227,6 +324,7 @@ export class GameService {
     const date = localDate();
     if (!this.progress.attempts[date]) {
       this.progress.attempts[date] = composeDaily(this.questions, this.progress, date, Math.random);
+      this.progress.attempts[date].extendedTime = this.progress.extendedTime;
       await this.save();
     }
   }
@@ -262,8 +360,8 @@ export class GameService {
         difficulty: slot.difficulty,
         prompt: slot.prompt,
         options: slot.options,
-        timeLimitMs: TIME_LIMIT_MS,
-        remainingMs: Math.max(0, TIME_LIMIT_MS - (now - slot.shownAt)),
+        timeLimitMs: timeLimitMs(attempt),
+        remainingMs: Math.max(0, timeLimitMs(attempt) - (now - slot.shownAt)),
       },
     };
   }
@@ -306,8 +404,14 @@ export class GameService {
       return null;
     }
 
+    const run = streak(this.progress.attempts, date);
+    const earlier = streak(this.progress.attempts, addDays(date, -1));
     return {
       date,
+      streak: run.current,
+      streakRecord: run.current > 1 && run.longest > earlier.longest,
+      xp: dailyXp(attempt),
+      achievements: earnedBy(this.progress, date),
       status: attempt.status,
       score: score(attempt),
       maxScore: maxScore(),
@@ -482,6 +586,18 @@ export class GameService {
     this.progress = await this.read(saved);
     this.topics.set(bank.topics);
     this.attribution.set(bank.attribution);
+    this.publish();
+  }
+
+  private streakToday(date: string): { streak: number; freezes: number } {
+    const { current, freezes } = streak(this.progress.attempts, date);
+    return { streak: current, freezes };
+  }
+
+  /** Pushes the saved settings to the screens. */
+  private publish(): void {
+    this.extendedTime.set(this.progress.extendedTime);
+    this.reduceMotion.set(this.progress.reduceMotion);
     this.interests.set(this.progress.interests);
     this.hidden.set(this.progress.hidden);
     this.soundsOn.set(this.progress.soundsOn);

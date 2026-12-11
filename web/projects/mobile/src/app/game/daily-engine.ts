@@ -123,6 +123,11 @@ export function maxScore(): number {
   return GAME_CONFIG.daily.slots.reduce((sum, difficulty) => sum + points(difficulty, true, 0), 0);
 }
 
+/** How long each question of this attempt allows (PRD FR-D5). */
+export function timeLimitMs(attempt: Attempt): number {
+  return attempt.extendedTime ? TIME_LIMIT_MS * GAME_CONFIG.daily.extendedTimeFactor : TIME_LIMIT_MS;
+}
+
 /** The first unanswered slot, or -1 when all are answered. */
 export function currentSlotIndex(attempt: Attempt): number {
   return attempt.slots.findIndex((s) => s.answer === null);
@@ -139,8 +144,9 @@ export function recordAnswer(attempt: Attempt, slotIndex: number, choice: number
   }
 
   const elapsed = Math.max(0, now - slot.shownAt);
-  const timedOut = choice === null || elapsed > TIME_LIMIT_MS;
-  const elapsedMs = Math.min(elapsed, TIME_LIMIT_MS);
+  const limit = timeLimitMs(attempt);
+  const timedOut = choice === null || elapsed > limit;
+  const elapsedMs = Math.min(elapsed, limit);
   const isCorrect = !timedOut && choice === slot.correct;
   slot.answer = {
     choice: timedOut ? null : choice,
@@ -163,7 +169,7 @@ export function recordAnswer(attempt: Attempt, slotIndex: number, choice: number
 export function expireOverdue(attempt: Attempt, now: number): boolean {
   const index = currentSlotIndex(attempt);
   const shownAt = attempt.slots[index]?.shownAt;
-  if (shownAt === null || shownAt === undefined || now - shownAt <= TIME_LIMIT_MS) {
+  if (shownAt === null || shownAt === undefined || now - shownAt <= timeLimitMs(attempt)) {
     return false;
   }
   return recordAnswer(attempt, index, null, now);

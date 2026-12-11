@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { checkmark, close } from 'ionicons/icons';
+import { checkmark, chevronForward, close, flame, snow } from 'ionicons/icons';
 import {
   IonButton,
   IonCard,
@@ -38,6 +38,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     IonCardContent,
     IonSpinner,
     IonIcon,
+    RouterLink,
     IonButton,
     Owl,
     NightSky,
@@ -79,7 +80,7 @@ export class TodayPage {
   protected readonly markLabels = { right: 'correct', wrong: 'wrong', open: 'not answered' };
 
   constructor() {
-    addIcons({ checkmark, close });
+    addIcons({ checkmark, close, flame, snow, chevronForward });
   }
 
   /** Ionic calls this each time the tab is shown, so the card is fresh after playing. */
