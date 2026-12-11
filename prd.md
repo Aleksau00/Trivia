@@ -9,7 +9,7 @@
 | **Platform** | Android, installed from an APK file |
 | **Stack** | Angular 22 + Ionic 9 + Capacitor 9 on the phone · .NET 10 and PostgreSQL on the PC, for content only |
 
-**The project was closed on 11 December 2026 (ADR 0009).** Milestones P1 to M5 are built. The Serbian question set covers 120 questions so far.
+**The project was closed on 11 December 2026 (ADR 0009).** Milestones P1 to M5 are built. The Serbian question set covers 1,983 of the 1,985 questions.
 
 Version 1.1 described a public product with a server, accounts, leaderboards and ads. Version 2.0 replaces it with an app for its owner's phone that costs nothing to run. Section numbers are unchanged so existing references still work; removed sections say so. Functional requirements carry IDs (e.g. `FR-D3`) so tasks and tests can reference them. IDs of removed requirements are not reused.
 
@@ -446,7 +446,7 @@ Focused developer-days with AI assistance.
 | M2 Habit loop | Streaks, XP, practice with mistake review and reminders work offline Built |
 | M3 Progress | Stats, mastery, achievements and share card | Built |
 | M4 Polish | Accessibility options; a progress backup can be saved and restored; no known bugs after a week of daily use | Built; the week of daily use is still to come |
-| M5 Serbian | Every screen and a full daily with explanations work in Serbian; switching language keeps progress | Built; 120 questions translated (ADR 0009) |
+| M5 Serbian | Every screen and a full daily with explanations work in Serbian; switching language keeps progress | Built; 1,983 of 1,985 questions translated (ADR 0009) |
 
 ### 17.3 Cut-line
 If it's more than wanted, stop after any milestone: each leaves a working app.
